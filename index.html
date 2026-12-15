@@ -171,6 +171,17 @@ const CONFIG = {
   .pod.p3 .blk{height:15vh;background:#C98E6B;box-shadow:inset 0 -6px 0 #A56F50}
   .pod.p1 .nm{font-size:4.2vh;color:var(--red)}
   .pod .crown{font-size:5vh;line-height:1;height:5vh}
+  .podium .pod{max-width:14vw}
+  .duel-wrap{flex:1;display:flex;gap:3vw;align-items:center;min-height:0}
+  .duel-cols{flex:1;display:flex;flex-direction:column;gap:3vh}
+  .drow{display:flex;align-items:center;gap:1.4vw;background:#fff;border-radius:999px;padding:1.6vh 2vw;box-shadow:0 4px 0 #F0E2CF;transition:transform .3s}
+  .drow.lead{transform:scale(1.03);box-shadow:0 0 0 4px var(--gold),0 4px 0 #F0E2CF}
+  .dava{font-size:6vh;line-height:1}
+  .dnm{font-family:'Jua',sans-serif;font-size:3.6vh;width:16vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dbar{flex:1;height:3vh;background:#F1E4D2;border-radius:999px;overflow:hidden}
+  .dbar i{display:block;height:100%;width:0;background:var(--red);border-radius:999px;transition:width .3s ease}
+  .drow.lead .dbar i{background:var(--gold)}
+  .dn{font-family:'Jua',sans-serif;font-size:6vh;color:var(--red);width:8vw;text-align:right}
   .brest{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;column-gap:2.4vw;align-content:start;min-height:0;overflow:hidden}
   .brest .rrow{font-size:2.5vh}
   .bmore{grid-column:1/-1;font-size:2vh;color:var(--gray);padding-top:1vh}
@@ -438,6 +449,15 @@ const CONFIG = {
         <div class="board">
           <div class="podium" id="bdPodium"></div>
           <div class="brest" id="bdRest"></div>
+        </div>
+      </section>
+
+      <section class="screen" id="h-duel">
+        <div class="h-title">⚔️ 동점자 결승전</div>
+        <div><span class="h-sub" id="duelSub"></span></div>
+        <div class="duel-wrap">
+          <div class="duel-cols" id="duelCols"></div>
+          <div class="side" style="width:16vw;align-items:center"><div class="timer-big" id="duelTimer"></div></div>
         </div>
       </section>
 
@@ -849,6 +869,7 @@ function hMsg(m) {
     case 'tap':
       if (g && g.type === 'tap' && m.r === g.r && !g.final) {
         if (g.teams && g.teams[m.id] == null) return;
+        if (g.only && !g.only.has(m.id)) return;
         ensurePlayer(m.id);
         const n = Math.max(0, Math.min(Number(m.n) || 0, g.sec * 25));
         if (n > (g.counts[m.id] || 0)) g.counts[m.id] = n;
@@ -861,7 +882,7 @@ function hMsg(m) {
       }
       break;
     case 'st':
-      if (g && g.type === 'st' && m.r === g.r && !g.final) {
+      if (g && g.type === 'st' && m.r === g.r && !g.final && (!g.only || g.only.has(m.id))) {
         ensurePlayer(m.id);
         const n = Math.max(0, Math.min(Number(m.n) || 0, g.sec * 4));
         if (n >= (g.counts[m.id] || 0)) { g.counts[m.id] = n; g.wrong[m.id] = Math.max(0, Number(m.w) || 0); }
@@ -1212,32 +1233,128 @@ function showBoard() {
   hb({ ph: 'board', me, total: ranked.length });
   const played = ranked.some(x => x.s > 0);
   $('bdLine').innerHTML = played ? `현재 ${ranked.length}명 참가 · 1위는 누구일까요?` : '아직 점수가 없어요. 게임을 먼저 진행해 주세요';
-  const pod = [ranked[1], ranked[0], ranked[2]];
-  const cls = ['p2', 'p1', 'p3'];
-  $('bdPodium').innerHTML = pod.map((x, i) => x ? `<div class="pod ${cls[i]}" id="pod${cls[i]}"><div class="crown">${cls[i] === 'p1' ? '👑' : ''}</div><div class="ava">${avatarFor(x.id)}</div><div class="nm">${esc(x.n)}</div><div class="sc">${x.s}점</div><div class="blk">${x.rank}</div></div>` : `<div class="pod ${cls[i]}" style="visibility:hidden"></div>`).join('');
-  const rest = ranked.slice(3, 19);
-  $('bdRest').innerHTML = rest.map(x => `<div class="rrow"><span class="rk">${x.rank}</span><span class="nm">${esc(x.n)}</span><span class="sc">${x.s}</span></div>`).join('')
-    + (ranked.length > 19 ? `<div class="bmore">외 ${ranked.length - 19}명 · 내 순위는 휴대폰에서 확인하세요</div>` : '');
+
+  // 순위(rank)별로 묶기: 동점자는 같은 단에 나란히
+  const tiers = { 1: [], 2: [], 3: [] };
+  ranked.forEach(x => { if (tiers[x.rank] && tiers[x.rank].length < 3) tiers[x.rank].push(x); });
+  const onPodium = new Set([...tiers[1], ...tiers[2], ...tiers[3]].map(x => x.id));
+  const podHTML = x => `<div class="pod p${x.rank}" data-r="${x.rank}"><div class="crown">${x.rank === 1 ? '👑' : ''}</div><div class="ava">${avatarFor(x.id)}</div><div class="nm">${esc(x.n)}</div><div class="sc">${x.s}점</div><div class="blk">${x.rank}</div></div>`;
+  $('bdPodium').innerHTML = [...tiers[2], ...tiers[1], ...tiers[3]].map(podHTML).join('');
+
+  const rest = ranked.filter(x => !onPodium.has(x.id));
+  const shown = rest.slice(0, 16);
+  $('bdRest').innerHTML = shown.map(x => `<div class="rrow"><span class="rk">${x.rank}</span><span class="nm">${esc(x.n)}</span><span class="sc">${x.s}</span></div>`).join('')
+    + (rest.length > shown.length ? `<div class="bmore">외 ${rest.length - shown.length}명 · 내 순위는 휴대폰에서 확인하세요</div>` : '');
   show('h', 'h-board');
-  // 4위 이하 → 3위 → 2위 → 1위 순서로 공개
+
+  const reveal = (r, freq) => { const els = [...document.querySelectorAll('#bdPodium .pod[data-r="' + r + '"]')]; els.forEach(e => e.classList.add('show')); if (els.length) beep(freq, 0.15, 0.3); };
   [...$('bdRest').querySelectorAll('.rrow')].reverse().forEach((r, i) => ht(() => r.classList.add('show'), 300 + i * 120));
-  const base = 600 + rest.length * 120;
-  ht(() => { const e = $('podp3'); if (e) { e.classList.add('show'); beep(880, 0.15, 0.3); } }, base + 600);
-  ht(() => { const e = $('podp2'); if (e) { e.classList.add('show'); beep(1047, 0.15, 0.3); } }, base + 1800);
-  ht(() => { $('bdLine').innerHTML = played ? '두구두구… 현재 1위는!' : $('bdLine').innerHTML; }, base + 2600);
+  const base = 600 + shown.length * 120;
+  ht(() => reveal(3, 880), base + 600);
+  ht(() => reveal(2, 1047), base + 1800);
+  ht(() => { if (played) $('bdLine').innerHTML = '두구두구… 현재 1위는!'; }, base + 2600);
+  const firsts = tiers[1];
+  const tie = played && ranked.filter(x => x.rank === 1).length > 1;
+  const allFirst = ranked.filter(x => x.rank === 1);
   ht(() => {
-    const e = $('podp1'); if (!e) return;
-    e.classList.add('show'); beep(1568, 0.3, 0.35);
-    if (played) $('bdLine').innerHTML = `현재 1위 <em>${esc(ranked[0].n)}</em> · ${ranked[0].s}점!`;
-    const colors = ['#B23A32', '#2F6B4F', '#D9A441', '#E8C77A', '#7E9C80'];
-    for (let k = 0; k < 50; k++) {
-      const c = document.createElement('i'); c.className = 'conf';
-      const a = Math.random() * Math.PI * 2, d = rand(14, 34);
-      c.style.cssText = `top:30%;--x:${Math.cos(a) * d}vh;--y:${Math.sin(a) * d}vh;--r:${rand(-400, 400)}deg;background:${colors[k % colors.length]}`;
-      e.appendChild(c);
+    reveal(1, 1568);
+    if (played) {
+      $('bdLine').innerHTML = tie
+        ? `공동 1위 ${allFirst.length}명! <em>${allFirst.slice(0, 4).map(x => esc(x.n)).join(' · ')}${allFirst.length > 4 ? ' 외' : ''}</em> · ${allFirst[0].s}점`
+        : `현재 1위 <em>${esc(firsts[0].n)}</em> · ${firsts[0].s}점!`;
     }
+    const colors = ['#B23A32', '#2F6B4F', '#D9A441', '#E8C77A', '#7E9C80'];
+    document.querySelectorAll('#bdPodium .pod[data-r="1"]').forEach(e => {
+      for (let k = 0; k < 40; k++) {
+        const c = document.createElement('i'); c.className = 'conf';
+        const a = Math.random() * Math.PI * 2, d = rand(12, 30);
+        c.style.cssText = `top:30%;--x:${Math.cos(a) * d}vh;--y:${Math.sin(a) * d}vh;--r:${rand(-400, 400)}deg;background:${colors[k % colors.length]}`;
+        e.appendChild(c);
+      }
+    });
+    boardCtrl(tie ? allFirst.map(x => x.id) : null);
   }, base + 4200);
-  setCtrl([['전체화면', toggleFS]], [['다시 공개', showBoard], ['로비로 돌아가기', () => toLobby(), 'primary']]);
+  boardCtrl(null);
+}
+
+function boardCtrl(tieIds) {
+  const right = [['다시 공개', showBoard]];
+  if (tieIds) right.unshift(['⚔️ 동점자 결승전', () => duelPick(tieIds), 'primary']);
+  right.push(['로비로 돌아가기', () => toLobby(), tieIds ? '' : 'primary']);
+  setCtrl([['전체화면', toggleFS]], right);
+}
+function duelPick(ids) {
+  $('bdLine').innerHTML = `⚔️ 결승 종목을 골라 주세요 · <em>${ids.map(id => esc(H.players[id] ? H.players[id].n : '?')).join(' vs ')}</em>`;
+  setCtrl([['전체화면', toggleFS]], [
+    ['⚡ 연타 대결 (10초)', () => { audioInit(); startDuel('tap', ids); }, 'primary'],
+    ['🎨 스트룹 대결 (15초)', () => { audioInit(); startDuel('st', ids); }, 'primary'],
+    ['취소', () => boardCtrl(ids)],
+  ]);
+}
+
+/* ---------------- 동점자 결승전 ---------------- */
+function startDuel(kind, ids) {
+  hClear();
+  const sec = kind === 'tap' ? 10 : 15;
+  H.round++;
+  const g = H.g = { type: kind, duel: true, only: new Set(ids), ids, r: H.round, sec, mode: 'solo', teams: null, counts: {}, wrong: {}, ended: false, final: false, np: ids.length, endsAt: 0 };
+  hb({ ph: kind, r: g.r, mode: 'solo', sec, np: ids.length, only: ids, duel: 1 });
+  $('duelSub').textContent = kind === 'tap' ? '⚡ 연타 대결 · 10초 동안 누가 더 많이 누를까요?' : '🎨 스트룹 대결 · 15초 동안 누가 더 많이 맞힐까요?';
+  $('duelCols').innerHTML = ids.map(id => `<div class="drow" id="dr-${id}"><span class="dava">${avatarFor(id)}</span><span class="dnm">${esc(H.players[id] ? H.players[id].n : '?')}</span><span class="dbar"><i id="db-${id}"></i></span><span class="dn" id="dn-${id}">0</span></div>`).join('');
+  $('duelTimer').innerHTML = sec + '<small>초</small>';
+  show('h', 'h-duel');
+  setCtrl([['중단하고 순위로', showBoard]], []);
+  countdown(() => {
+    g.endsAt = now() + sec * 1000;
+    ht(endDuel, sec * 1000);
+    if (DEMO) {
+      const rate = {}; ids.forEach(id => rate[id] = kind === 'tap' ? rand(5, 9) : rand(0.8, 1.8));
+      const t0 = now();
+      const iv = setInterval(() => { if (H.g !== g || g.ended) return clearInterval(iv); const el = (now() - t0) / 1000; ids.forEach(id => { if (id.startsWith('demo')) hMsg({ k: kind, id, r: g.r, n: Math.floor(el * rate[id]), w: 0 }); }); }, 500);
+    }
+    const loop = () => {
+      if (H.g !== g || g.ended) return;
+      $('duelTimer').innerHTML = Math.max(0, Math.ceil((g.endsAt - now()) / 1000)) + '<small>초</small>';
+      duelRender(g);
+      ht(loop, 200);
+    };
+    loop();
+  }, '결승 시작!');
+}
+function duelRender(g) {
+  const max = Math.max(1, ...g.ids.map(id => g.counts[id] || 0));
+  g.ids.forEach(id => {
+    const n = g.counts[id] || 0;
+    $('dn-' + id).textContent = n;
+    $('db-' + id).style.width = (n / max * 100) + '%';
+    $('dr-' + id).classList.toggle('lead', n === max && n > 0);
+  });
+}
+function endDuel() {
+  const g = H.g; if (!g || !g.duel || g.ended) return;
+  g.ended = true; hClear();
+  hb({ ph: g.type === 'tap' ? 'tapEnd' : 'stEnd', r: g.r });
+  $('duelTimer').innerHTML = '집계 중<small>…</small>';
+  ht(finalizeDuel, 2500);
+}
+function finalizeDuel() {
+  const g = H.g; if (!g) return; g.final = true;
+  duelRender(g);
+  const order = g.ids.slice().sort((a, b) => ((g.counts[b] || 0) - (g.counts[a] || 0)) || ((g.wrong[a] || 0) - (g.wrong[b] || 0)));
+  const first = order[0], second = order[1];
+  const same = second != null && (g.counts[first] || 0) === (g.counts[second] || 0) && (g.wrong[first] || 0) === (g.wrong[second] || 0);
+  const nm = id => esc(H.players[id] ? H.players[id].n : '?');
+  if (same) {
+    $('duelSub').textContent = '또 동점이에요! 한 번 더 겨뤄요';
+    const still = order.filter(id => (g.counts[id] || 0) === (g.counts[first] || 0));
+    setCtrl([['순위로 돌아가기', showBoard]], [['⚡ 연타로 재대결', () => startDuel('tap', still), 'primary'], ['🎨 스트룹으로 재대결', () => startDuel('st', still), 'primary']]);
+    beep(520, 0.2, 0.3);
+    return;
+  }
+  const unit = g.type === 'tap' ? '회' : '개';
+  const top = order.map(id => ({ id, label: (g.counts[id] || 0) + unit + (g.type === 'st' && g.wrong[id] ? ' · 실수 ' + g.wrong[id] : '') }));
+  finishRound('⚔️ 동점자 결승전', `결승 승자 <em>${nm(first)}</em>! 보너스 +10점`, '결승 기록', { [first]: 10 }, top);
+  setCtrl([['전체화면', toggleFS]], [['🏆 전체 순위 다시 보기', showBoard, 'primary'], ['로비로 돌아가기', () => toLobby()]]);
 }
 
 function rankAll() {
@@ -1437,13 +1554,14 @@ function bindTapBtn() {
 }
 function pTap(p, recv) {
   const team = p.teams ? p.teams[P.id] : null;
-  const T = P.tap = { r: p.r, n: 0, active: false, last: 0, queued: false, lastSent: -1, np: p.np };
+  if (Array.isArray(p.only) && !p.only.includes(P.id)) { P.tap = null; $('pWaitBand').textContent = '⚔️ 동점자 결승전 관전 중 · 큰 화면을 봐 주세요!'; show('p', 'p-wait'); return; }
+  const T = P.tap = { r: p.r, n: 0, active: false, last: 0, queued: false, lastSent: -1, np: p.np, duel: !!p.duel };
   const btn = $('pTapBtn');
   btn.className = 'tapbtn' + (team === 1 ? ' team1' : ''); btn.disabled = true;
   $('pTapN').textContent = '0'; $('pTapL').textContent = '잠시 후 시작'; $('pTapMsg').textContent = '';
   show('p', 'p-tap');
   if (p.teams && team == null) { $('pTapBand').textContent = '이번 라운드는 관전'; $('pTapMsg').textContent = '팀이 정해진 뒤 입장해서 다음 게임부터 참여할 수 있어요.'; P.tap = null; return; }
-  $('pTapBand').textContent = p.mode === 'team' ? (team === 0 ? '🎅 레드팀' : '🎄 그린팀') : '🎁 다 함께 박 터뜨리기';
+  if (p.duel) $('pTapBand').textContent = '⚔️ 결승전! 최대한 빨리!'; else $('pTapBand').textContent = p.mode === 'team' ? (team === 0 ? '🎅 레드팀' : '🎄 그린팀') : '🎁 다 함께 박 터뜨리기';
   const startAt = recv + 3600, endAt = startAt + p.sec * 1000;
   const cdEl = $('pTapCd');
   const cdTick = () => {
@@ -1459,9 +1577,9 @@ function pTap(p, recv) {
     const periodic = () => {   // 3~4.5초마다 한 번씩만 누적 횟수 전송 (DB 부하 감소)
       if (!T.active || now() > endAt - 2000) return;
       if (T.n !== T.lastSent) { T.lastSent = T.n; send({ k: 'tap', r: T.r, n: T.n }); }
-      pt(periodic, periodMs(T.np));
+      pt(periodic, T.duel ? 600 : periodMs(T.np));
     };
-    pt(periodic, rand(1500, 3500));
+    pt(periodic, T.duel ? 600 : rand(1500, 3500));
   }, Math.max(0, startAt - now()));
   pt(() => pTapStop(), Math.max(0, endAt - now()));
 }
@@ -1472,7 +1590,7 @@ function pTapStop() {
   if (!T.queued) {   // 최종 기록은 0~4초 사이 무작위로 흩어서 전송
     T.queued = true;
     const snap = { r: T.r, n: T.n };
-    setTimeout(() => send(Object.assign({ k: 'tap' }, snap)), rand(0, spreadMs(T.np)));
+    setTimeout(() => send(Object.assign({ k: 'tap' }, snap)), T.duel ? rand(0, 300) : rand(0, spreadMs(T.np)));
   }
 }
 function pTapEnd(p) { if (P.tap && P.tap.r === p.r) pTapStop(); }
@@ -1560,7 +1678,8 @@ function pQa(p) {
 
 /* ---- D: 컬러 스트룹 ---- */
 function pStroop(p, recv) {
-  const T = P.st = { r: p.r, n: 0, w: 0, combo: 0, active: false, queued: false, lastSent: -1, item: null, lock: 0, np: p.np };
+  if (Array.isArray(p.only) && !p.only.includes(P.id)) { P.st = null; $('pWaitBand').textContent = '⚔️ 동점자 결승전 관전 중 · 큰 화면을 봐 주세요!'; show('p', 'p-wait'); return; }
+  const T = P.st = { r: p.r, n: 0, w: 0, combo: 0, active: false, queued: false, lastSent: -1, item: null, lock: 0, np: p.np, duel: !!p.duel };
   const startAt = recv + 3600, endAt = startAt + p.sec * 1000;
   $('pStMode').className = 'chip'; $('pStMode').textContent = "🎨 글자의 '색깔'을 골라요";
   $('pStWord').textContent = '준비'; $('pStWord').style.color = 'var(--cocoa)';
@@ -1585,7 +1704,7 @@ function pStroop(p, recv) {
     const periodic = () => {   // 3~4.5초마다 정답 수만 전송
       if (!T.active || now() > endAt - 2000) return;
       if (T.n !== T.lastSent) { T.lastSent = T.n; send({ k: 'st', r: T.r, n: T.n, w: T.w }); }
-      pt(periodic, periodMs(T.np));
+      pt(periodic, T.duel ? 600 : periodMs(T.np));
     };
     pt(periodic, rand(1500, 3500));
   }, Math.max(0, startAt - now()));
@@ -1638,7 +1757,7 @@ function pStStop() {
   if (!T.queued) {
     T.queued = true;
     const snap = { k: 'st', r: T.r, n: T.n, w: T.w };
-    setTimeout(() => send(snap), rand(0, spreadMs(T.np)));
+    setTimeout(() => send(snap), T.duel ? rand(0, 300) : rand(0, spreadMs(T.np)));
   }
 }
 
