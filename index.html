@@ -557,12 +557,21 @@ async function rest(topic, event, payload, tries = 3) {
   return false;
 }
 
-let AC = null;
+let AC = null, SILENT = null;
+const SILENT_WAV = 'data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
 function audioInit() {
-  try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {}
+  // 아이폰 무음 모드에서도 소리가 나도록 '미디어 재생' 모드로 전환
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  try {
+    if (!SILENT) { SILENT = new Audio(SILENT_WAV); SILENT.loop = true; SILENT.volume = 0.01; SILENT.setAttribute('playsinline', ''); }
+    if (SILENT.paused) { const pr = SILENT.play(); if (pr && pr.catch) pr.catch(() => {}); }
+  } catch (e) {}
+  try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); } catch (e) {}
 }
+['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, audioInit, { passive: true }));
 function beep(freq = 880, dur = 0.09, vol = 0.25) {
   if (!AC) return;
+  if (AC.state !== 'running') { try { AC.resume(); } catch (e) {} }
   try {
     const o = AC.createOscillator(), g = AC.createGain();
     o.frequency.value = freq; o.type = 'sine';
@@ -1224,6 +1233,7 @@ function bindBeatBtn() {
   });
 }
 function pBeat(p, recv) {
+  audioInit();
   const iv = 60000 / p.bpm, base = recv + BEAT_LEAD, target = base + 7 * iv;
   const B = P.beat = { r: p.r, target, open: false, done: false };
   const btn = $('pBeatBtn'); btn.disabled = true; btn.className = 'beatbtn'; btn.textContent = '준비';
@@ -1236,7 +1246,7 @@ function pBeat(p, recv) {
     pt(() => {
       const n = $('pBeatNum'); n.textContent = k + 1; n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash');
       $('pbd' + k).classList.add('on');
-      if (P.sound) beep(k === 3 ? 1175 : 880, 0.08, 0.2);
+      if (P.sound) beep(k === 3 ? 1175 : 880, 0.1, 0.45);
       if (navigator.vibrate) navigator.vibrate(50);
     }, Math.max(0, base + k * iv - now()));
   }
