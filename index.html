@@ -3,8 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#FFF8EF">
 <title>송년회 파티 게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -20,14 +22,19 @@ const CONFIG = {
 </script>
 <style>
   :root{
-    --navy:#1B2A4A; --blue:#2F6FED; --blue2:#5B8DEF; --sky:#EAF1FF; --sky2:#F5F8FF;
-    --gray:#8A93A6; --gray2:#B5BCCB; --line:#D9DEE8; --ok:#1E9E6A; --bad:#C2413B;
+    --navy:#4A2C22; --blue:#B23A32; --blue2:#D9A441; --sky:#FBE9E4; --sky2:#FFF4EA;
+    --gray:#9A7F6B; --gray2:#C9B6A4; --line:#EADBC8; --ok:#2F6B4F; --bad:#C2413B;
+    --red:#B23A32; --red-d:#8C2A24; --green:#2F6B4F; --green-s:#7E9C80; --gold:#D9A441; --cream:#FFF8EF; --cocoa:#4A2C22;
   }
+  .jua{font-family:'Jua',sans-serif;font-weight:400}
+  .snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .snow i{position:absolute;top:-30px;color:#E7D4BD;font-style:normal;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(110vh) rotate(200deg)}}
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
   body{
-    font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
-    letter-spacing:-0.02em; color:var(--navy); background:#fff;
+    font-family:'Gowun Dodum','Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+    letter-spacing:-0.02em; color:var(--navy); background:var(--cream);
     -webkit-tap-highlight-color:transparent; overscroll-behavior:none;
   }
   button{font-family:inherit;letter-spacing:inherit;cursor:pointer;touch-action:manipulation}
@@ -38,13 +45,13 @@ const CONFIG = {
 
   /* ---------- 공통 버튼 ---------- */
   .btn{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:8px;padding:10px 18px;font-size:15px;font-weight:600}
-  .btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .btn.primary{background:var(--red);color:#fff;border-color:var(--red);border-radius:999px}
   .btn.blue{background:var(--blue);color:#fff;border-color:var(--blue)}
   .btn:disabled{opacity:.4;cursor:default}
 
   /* =================== HOST =================== */
   body.host{overflow:hidden;user-select:none}
-  .h-frame{position:fixed;inset:0;border:12px solid #3A3F4B;display:flex;flex-direction:column;padding:2.2vh 3vw 1.6vh}
+  .h-frame{position:fixed;inset:0;border:12px solid #5A3A2E;background:transparent;z-index:1;display:flex;flex-direction:column;padding:2.2vh 3vw 1.6vh}
   .h-top{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:1vh;border-bottom:2px solid var(--navy)}
   .h-top .ev{font-size:2.1vh;font-weight:700;color:var(--blue)}
   .h-top .meta{font-size:1.7vh;color:var(--gray);display:flex;gap:16px;align-items:center}
@@ -52,28 +59,28 @@ const CONFIG = {
   .dot.ok{background:var(--ok)} .dot.bad{background:var(--bad)}
   .h-body{flex:1;position:relative;min-height:0}
   .h-body>.screen{position:absolute;inset:0;flex-direction:column}
-  .h-ctrl{position:relative;z-index:6;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:1vh;min-height:48px}
+  .h-ctrl{position:relative;z-index:6;background:var(--cream);display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:1vh;min-height:48px}
   .h-ctrl .left,.h-ctrl .right{display:flex;gap:8px;align-items:center}
   .h-ctrl .btn{font-size:14px;padding:8px 14px}
-  .h-title{font-size:4.6vh;font-weight:800;margin:2.4vh 0 0.6vh}
+  .h-title{font-family:'Jua',sans-serif;font-weight:400;color:var(--red);font-size:4.8vh;margin:2.4vh 0 0.6vh}
   .h-sub{display:inline-block;background:var(--sky);color:var(--blue);font-weight:600;font-size:2.1vh;padding:.8vh 1.4vw;border-radius:6px}
 
   /* 로비 */
   .lobby{flex:1;display:flex;gap:3vw;min-height:0;padding-top:2.4vh}
   .joinbox{width:30vh;display:flex;flex-direction:column;align-items:center;gap:1.2vh}
-  #qr{width:28vh;height:28vh;padding:1.2vh;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;background:#fff}
+  #qr{width:28vh;height:28vh;padding:1.2vh;border:1px solid var(--line);border-radius:18px;display:flex;align-items:center;justify-content:center;background:#fff}
   #qr img,#qr canvas{width:100%!important;height:100%!important}
   .joinurl{font-size:1.6vh;color:var(--gray);word-break:break-all;text-align:center}
   .roomcode{font-size:2.2vh;color:var(--navy)} .roomcode b{font-size:3.4vh;color:var(--blue);margin-left:6px}
   .lobby-main{flex:1;display:flex;flex-direction:column;min-width:0}
   .countline{display:flex;align-items:baseline;gap:10px}
-  .countline .big{font-size:9vh;font-weight:800;color:var(--navy);line-height:1}
+  .countline .big{font-family:'Jua',sans-serif;font-weight:400;color:var(--red);font-size:9vh;color:var(--navy);line-height:1}
   .countline span:last-child{font-size:3vh;font-weight:700;color:var(--gray)}
   .chips{margin-top:1.6vh;flex:1;overflow:hidden;display:flex;flex-wrap:wrap;align-content:flex-start;gap:.8vh .6vw}
-  .chip{font-size:1.9vh;padding:.6vh 1vw;border:1px solid var(--line);border-radius:999px;background:var(--sky2);animation:pop .35s ease}
+  .chip{font-size:1.9vh;padding:.6vh 1vw;border:1px solid var(--line);border-radius:999px;background:#fff;animation:pop .35s ease}
   @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
   .games{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4vw;padding-top:1.6vh}
-  .gcard{border:1px solid var(--line);border-radius:10px;padding:1.6vh 1.2vw;display:flex;flex-direction:column;gap:.8vh}
+  .gcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:1.6vh 1.2vw;display:flex;flex-direction:column;gap:.8vh}
   .gcard .gname{font-size:2.3vh;font-weight:800}
   .gcard .gname small{color:var(--blue);font-size:1.7vh;margin-right:6px}
   .gcard .gdesc{font-size:1.6vh;color:var(--gray);line-height:1.45;min-height:4.6vh}
@@ -82,7 +89,7 @@ const CONFIG = {
   .gcard .btn{margin-top:auto}
 
   /* 카운트다운 오버레이 */
-  .cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.92);font-size:26vh;font-weight:900;color:var(--blue);z-index:5}
+  .cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,248,239,.94);font-family:'Jua',sans-serif;font-size:26vh;font-weight:400;color:var(--blue);z-index:5}
   .cd.small{font-size:12vh}
   .cd span{animation:cdpop .9s ease}
   @keyframes cdpop{0%{transform:scale(1.6);opacity:0}25%{transform:scale(1);opacity:1}100%{transform:scale(.9);opacity:.8}}
@@ -95,19 +102,19 @@ const CONFIG = {
   .pak{--p:0;--c:var(--blue);position:relative;width:42vh;height:42vh;border-radius:50%;
        background:conic-gradient(var(--c) calc(var(--p)*1%), var(--line) 0);display:flex;align-items:center;justify-content:center;transition:transform .1s}
   .paks.two .pak{width:34vh;height:34vh}
-  .pak .core{width:84%;height:84%;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  .pak .core{width:84%;height:84%;border-radius:50%;background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;
        box-shadow:inset 0 0 0 1px var(--line)}
-  .pak .pct{font-size:8vh;font-weight:900;line-height:1}
+  .pak .pct{font-family:'Jua',sans-serif;font-weight:400;font-size:8vh;line-height:1}
   .pak .lbl{font-size:2vh;color:var(--gray);margin-top:.8vh}
   .pak.hit{transform:scale(1.03)}
   .pak.burst{animation:burst .9s ease forwards}
   @keyframes burst{0%{transform:scale(1)}30%{transform:scale(1.22)}100%{transform:scale(0);opacity:0}}
-  .boom{position:absolute;top:50%;left:50%;font-size:9vh;font-weight:900;color:var(--blue);transform:translate(-50%,-50%);white-space:nowrap;animation:boom 1s ease forwards}
+  .boom{position:absolute;top:50%;left:50%;font-family:'Jua',sans-serif;font-size:9vh;font-weight:400;color:var(--blue);transform:translate(-50%,-50%);white-space:nowrap;animation:boom 1s ease forwards}
   @keyframes boom{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}40%{transform:translate(-50%,-50%) scale(1.15);opacity:1}100%{transform:translate(-50%,-50%) scale(1)}}
   .conf{position:absolute;top:50%;left:50%;width:12px;height:12px;border-radius:2px;animation:conf 1.4s ease-out forwards}
   @keyframes conf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
   .side{width:30vw;display:flex;flex-direction:column;gap:1.4vh}
-  .timer-big{font-size:7vh;font-weight:900}
+  .timer-big{font-family:'Jua',sans-serif;font-weight:400;font-size:7vh}
   .timer-big small{font-size:2.6vh;color:var(--gray);font-weight:700;margin-left:8px}
   .livelist .row{display:flex;justify-content:space-between;font-size:2.6vh;padding:1vh 0;border-bottom:1px solid var(--line)}
   .livelist .row b{color:var(--blue)}
@@ -115,7 +122,7 @@ const CONFIG = {
 
   /* 리듬 */
   .beat-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh}
-  .beatnum{font-size:24vh;font-weight:900;line-height:1;height:26vh;color:var(--navy)}
+  .beatnum{font-family:'Jua',sans-serif;font-weight:400;font-size:24vh;line-height:1;height:26vh;color:var(--navy)}
   .beatnum.flash{animation:flash .35s ease}
   @keyframes flash{0%{transform:scale(1.25);color:var(--blue)}100%{transform:scale(1)}}
   .beatdots{display:flex;gap:2.2vw}
@@ -131,12 +138,12 @@ const CONFIG = {
   .qhead{display:flex;justify-content:space-between;align-items:baseline}
   .qhead .qn{font-size:3vh;font-weight:800;color:var(--blue)}
   .qhead .resp{font-size:2.6vh;font-weight:700}
-  .qtext{font-size:5.4vh;font-weight:800;line-height:1.35;margin:2.4vh 0;word-break:keep-all;min-height:15vh}
+  .qtext{font-family:'Jua',sans-serif;font-weight:400;font-size:5.6vh;line-height:1.35;margin:2.4vh 0;word-break:keep-all;min-height:15vh}
   .tbar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
   .tbar i{display:block;height:100%;background:var(--blue);width:100%}
   .choices{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:1.6vh 1.6vw;margin-top:2.4vh;min-height:0}
-  .choice{border:2px solid var(--line);border-radius:12px;display:flex;align-items:center;gap:1.6vw;padding:0 2vw;font-size:3.6vh;font-weight:700;position:relative;overflow:hidden;transition:all .3s}
-  .choice .no{position:relative;z-index:1;background:#fff;flex:none;width:6.4vh;height:6.4vh;border-radius:50%;border:.5vh solid var(--c);color:var(--c);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:3.2vh}
+  .choice{background:#fff;border:2px solid var(--line);border-radius:999px;display:flex;align-items:center;gap:1.6vw;padding:0 2vw;font-size:3.6vh;font-weight:700;position:relative;overflow:hidden;transition:all .3s}
+  .choice .no{position:relative;z-index:1;background:#fff;font-family:'Jua',sans-serif;flex:none;width:6.4vh;height:6.4vh;border-radius:50%;border:.5vh solid var(--c);color:var(--c);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:3.2vh}
   .choice .txt{flex:1;word-break:keep-all;position:relative;z-index:1}
   .choice .cnt{font-size:2.8vh;color:var(--gray);position:relative;z-index:1}
   .choice .fill{position:absolute;left:0;top:0;bottom:0;background:var(--sky);width:0;transition:width .8s ease}
@@ -159,7 +166,7 @@ const CONFIG = {
   .rrow .sc{font-weight:800;font-variant-numeric:tabular-nums}
   .rrow .gain{font-size:2vh;color:var(--blue);width:9vh;text-align:right}
   .rrow.first{font-size:3vh}
-  .winner-line{font-size:3vh;font-weight:800;margin:.4vh 0 1.4vh}
+  .winner-line{font-family:'Jua',sans-serif;font-weight:400;font-size:3.2vh;margin:.4vh 0 1.4vh}
   .winner-line em{font-style:normal;color:var(--blue)}
 
   /* 설정 안내 */
@@ -178,56 +185,93 @@ const CONFIG = {
   .err{color:var(--bad);font-size:14px;min-height:20px;margin-top:6px}
 
   /* =================== PLAYER =================== */
-  body.player{user-select:none;-webkit-user-select:none;overflow:hidden}
-  .p-frame{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 18px max(14px,env(safe-area-inset-bottom))}
-  .p-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:2px solid var(--navy);font-size:13px}
-  .p-top .ev{font-weight:700;color:var(--blue)}
-  .p-top .me{color:var(--gray);font-weight:600;text-align:right}
-  .p-top .me b{color:var(--navy)}
+  body.player{user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:manipulation;background:var(--cream);color:var(--cocoa)}
+  .p-frame{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 18px max(14px,env(safe-area-inset-bottom))}
+  .p-top{display:flex;justify-content:space-between;align-items:center;padding:4px 2px 8px;font-size:13px}
+  .p-top .ev{font-family:'Jua',sans-serif;color:var(--red);font-size:15px}
+  .p-top .me{background:#F6EBDD;color:#7A4A2A;border-radius:999px;padding:4px 10px;font-size:13px}
+  .p-top .me:empty{display:none}
+  .p-top .me b{font-weight:400;font-family:'Jua',sans-serif}
   .p-body{flex:1;position:relative;min-height:0}
-  .p-body>.screen{position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:10px 0}
-  .p-h1{font-size:26px;font-weight:800;line-height:1.35;word-break:keep-all}
-  .p-sub{font-size:15px;color:var(--gray);line-height:1.6;word-break:keep-all}
-  .p-band{background:var(--sky);color:var(--blue);font-weight:700;font-size:15px;padding:8px 14px;border-radius:6px}
-  .p-input{width:100%;max-width:340px;font-size:20px;padding:14px 16px;border:2px solid var(--line);border-radius:10px;text-align:center;outline:none}
-  .p-input:focus{border-color:var(--blue)}
-  .p-btn{width:100%;max-width:340px;font-size:19px;font-weight:800;padding:16px;border-radius:12px;border:none;background:var(--navy);color:#fff}
-  .p-btn:disabled{opacity:.4}
-  .scorebox{display:flex;gap:28px;justify-content:center;margin-top:6px}
-  .scorebox div{display:flex;flex-direction:column;gap:4px}
-  .scorebox b{font-size:34px;font-weight:900}
-  .scorebox span{font-size:13px;color:var(--gray)}
-  .p-small{font-size:13px;color:var(--gray2)}
-  .linkbtn{background:none;border:none;color:var(--gray);font-size:13px;text-decoration:underline}
+  .p-body>.screen{position:absolute;inset:0;flex-direction:column}
+  .p-main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+  .p-main.top{justify-content:flex-start;padding-top:4px}
+  .p-foot{padding-top:10px}
+  .card{background:#fff;border-radius:24px;padding:16px;box-shadow:0 3px 0 #F0E2CF,0 10px 24px rgba(122,74,42,.06);width:100%}
+  .p-title{font-family:'Jua',sans-serif;font-weight:400;color:var(--red);font-size:44px;line-height:1.12;text-shadow:0 3px 0 #fff,0 0 0 #fff}
+  .emo-row{font-size:54px;line-height:1;display:flex;gap:6px;align-items:flex-end;justify-content:center}
+  .emo-row .s{font-size:32px}
+  .q{font-family:'Jua',sans-serif;font-size:22px;margin-bottom:12px}
+  .p-input{width:100%;font-family:'Gowun Dodum',sans-serif;font-size:18px;padding:14px 18px;border:2px solid var(--line);border-radius:999px;text-align:center;outline:none;background:var(--cream);color:var(--cocoa)}
+  .p-input+.p-input{margin-top:8px}
+  .p-input:focus{border-color:var(--red);background:#fff}
+  .p-cta{width:100%;height:58px;border-radius:999px;border:none;background:var(--red);color:#fff;font-family:'Jua',sans-serif;font-size:22px;box-shadow:0 4px 0 var(--red-d);display:flex;align-items:center;justify-content:center;transition:transform .08s,box-shadow .08s}
+  .p-cta:active{transform:translateY(3px);box-shadow:0 1px 0 var(--red-d)}
+  .p-cta:disabled{opacity:.45}
+  .p-cta.wait{background:var(--green-s);box-shadow:0 4px 0 #5F7A61;font-size:19px;animation:breathe 2.4s ease-in-out infinite}
+  @keyframes breathe{50%{opacity:.75}}
+  .p-sub{font-size:14px;color:var(--gray);line-height:1.6;word-break:keep-all}
+  .p-small{font-size:12px;color:var(--gray2)}
+  .linkbtn{background:none;border:none;color:var(--gray);font-size:12px;text-decoration:underline;font-family:inherit}
+  .chip{font-family:'Jua',sans-serif;font-size:16px;background:#fff;color:var(--red);border-radius:999px;padding:8px 16px;box-shadow:0 2px 0 #F0E2CF}
 
-  .tapbtn{width:min(78vw,52vh);height:min(78vw,52vh);border-radius:50%;border:10px solid var(--blue);background:var(--sky2);
-          color:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;transition:transform .05s}
-  .tapbtn.team1{border-color:var(--navy)}
-  .tapbtn .n{font-size:64px;font-weight:900;line-height:1}
-  .tapbtn .l{font-size:16px;color:var(--gray);margin-top:6px;font-weight:700}
-  .tapbtn.press{transform:scale(.94);background:var(--sky)}
-  .tapbtn:disabled{opacity:.45}
-  .p-count{font-size:96px;font-weight:900;color:var(--blue);line-height:1}
+  .prof{display:flex;align-items:center;gap:14px;text-align:left}
+  .avatar{width:76px;height:76px;border-radius:22px;background:#FBE3DF;display:flex;align-items:center;justify-content:center;font-size:46px;flex:none}
+  .prof .lab{font-size:13px;color:var(--gray);margin-bottom:6px}
+  .namepill{display:inline-block;font-family:'Jua',sans-serif;font-size:24px;background:#F6EBDD;border-radius:999px;padding:6px 16px;word-break:keep-all}
+  .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+  .stat .lab{font-family:'Jua',sans-serif;font-size:15px;color:var(--cocoa)}
+  .stat .val{font-family:'Jua',sans-serif;font-size:38px;line-height:1.15;margin-top:4px}
+  .red{color:var(--red)} .green{color:var(--green)}
+  .tree{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px}
+  .tree .t1{font-family:'Jua',sans-serif;font-size:19px;line-height:1.4}
+  .tree .big{font-size:64px;line-height:1;animation:twinkle 2s ease-in-out infinite}
+  @keyframes twinkle{50%{transform:scale(1.06) rotate(-3deg)}}
+
+  .tapbtn{position:relative;width:min(76vw,50vh);height:min(76vw,50vh);border-radius:50%;border:12px solid var(--red);background:#fff;box-shadow:0 8px 0 #F0E2CF;
+          color:var(--cocoa);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;transition:transform .05s}
+  .tapbtn.team1{border-color:var(--green)}
+  .tapbtn .emo{font-size:46px;line-height:1}
+  .tapbtn .n{font-family:'Jua',sans-serif;font-size:72px;line-height:1.05}
+  .tapbtn .l{font-family:'Jua',sans-serif;font-size:17px;color:var(--gray)}
+  .tapbtn.press{transform:scale(.93);background:#FFF1EC}
+  .tapbtn:disabled{opacity:.5}
+  .p-count{font-family:'Jua',sans-serif;font-size:96px;color:var(--red);line-height:1}
 
   .pbeats{display:flex;gap:8px}
-  .pbeats .bd{width:30px;height:30px;border-width:4px;font-size:13px}
-  .beatbtn{width:min(70vw,44vh);height:min(70vw,44vh);border-radius:50%;border:10px solid var(--navy);background:#fff;font-size:30px;font-weight:900;color:var(--navy);touch-action:none}
-  .beatbtn.ready{border-color:var(--blue);color:var(--blue)}
-  .beatbtn:disabled{opacity:.4}
-  .bigbeat{font-size:72px;font-weight:900;height:80px;line-height:80px;color:var(--navy)}
+  .pbeats .bd{width:30px;height:30px;border:4px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--gray2);background:#fff}
+  .pbeats .bd.on{border-color:var(--red);color:var(--red);background:#FBE9E4}
+  .pbeats .bd.mystery{border-style:dashed}
+  .pbeats .bd.target{border-color:var(--gold);color:var(--gold)}
+  .beatbtn{width:min(68vw,42vh);height:min(68vw,42vh);border-radius:50%;border:12px solid var(--line);background:#fff;box-shadow:0 8px 0 #F0E2CF;font-family:'Jua',sans-serif;font-size:30px;color:var(--gray);touch-action:none}
+  .beatbtn.ready{border-color:var(--gold);color:var(--red)}
+  .beatbtn:disabled{opacity:.5}
+  .bigbeat{font-family:'Jua',sans-serif;font-size:72px;height:80px;line-height:80px;color:var(--red)}
   .bigbeat.flash{animation:flash .35s ease}
 
-  .pq{width:100%;display:flex;flex-direction:column;gap:12px;flex:1;justify-content:center}
-  .pq .q{font-size:18px;font-weight:700;line-height:1.45;word-break:keep-all;text-align:left}
-  .pq .tbar{height:6px}
-  .pchoices{display:grid;grid-template-columns:1fr;gap:10px}
-  .pchoice{display:flex;align-items:center;gap:12px;padding:15px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:17px;font-weight:700;text-align:left;color:var(--navy)}
-  .pchoice .no{flex:none;width:34px;height:34px;border-radius:50%;border:3px solid var(--c);color:var(--c);display:flex;align-items:center;justify-content:center;font-weight:900}
-  .pchoice.sel{border-color:var(--blue);background:var(--sky)}
-  .pchoice:disabled{color:var(--navy)}
-  .pchoice.dim{opacity:.4}
-  .verdict{font-size:40px;font-weight:900}
-  .verdict.ok{color:var(--blue)} .verdict.no{color:var(--gray)}
+  .qcard{position:relative;padding:22px 16px 18px}
+  .qcard .hat{position:absolute;left:-6px;top:-14px;font-size:34px;transform:rotate(-14deg)}
+  .qcard .q2{font-family:'Jua',sans-serif;font-size:24px;line-height:1.35;word-break:keep-all}
+  .pq-bar{width:100%;height:8px;background:#F1E4D2;border-radius:4px;overflow:hidden}
+  .pq-bar i{display:block;height:100%;background:var(--green);width:100%;border-radius:4px}
+  .pchoices{display:grid;grid-template-columns:1fr;gap:10px;width:100%}
+  .pchoice{display:flex;align-items:center;gap:12px;height:56px;padding:0 18px;border:2px solid transparent;border-radius:999px;background:#fff;box-shadow:0 3px 0 #F0E2CF;
+           font-family:'Jua',sans-serif;font-size:21px;text-align:left;color:var(--cocoa)}
+  .pchoice .no{flex:none;width:30px;height:30px;border-radius:50%;border:2.5px solid var(--c);color:var(--c);display:flex;align-items:center;justify-content:center;font-size:16px}
+  .pchoice .tx{flex:1}
+  .pchoice .heart{display:none;font-size:22px}
+  .pchoice.sel{border-color:var(--red);background:#FBE9E4}
+  .pchoice.sel .heart{display:block;animation:pop .35s ease}
+  .pchoice:disabled{color:var(--cocoa)}
+  .pchoice.dim{opacity:.45}
+
+  .bigemo{font-size:76px;line-height:1;animation:bounce 1s ease}
+  @keyframes bounce{0%{transform:scale(.3) translateY(30px);opacity:0}60%{transform:scale(1.15)}100%{transform:none}}
+  .verdict{font-family:'Jua',sans-serif;font-size:44px}
+  .verdict.ok{color:var(--red)} .verdict.no{color:var(--gray)}
+  .goldpill{font-family:'Jua',sans-serif;font-size:34px;background:var(--gold);color:#fff;border-radius:999px;padding:8px 30px;box-shadow:0 4px 0 #B8862E}
+  .goldpill:empty{display:none}
+  .goldpill.zero{background:#fff;color:var(--gray);box-shadow:0 3px 0 #F0E2CF;font-size:22px}
 </style>
 </head>
 <body>
@@ -363,59 +407,88 @@ const CONFIG = {
     </div>
     <div class="p-body">
       <section class="screen" id="p-join">
-        <div class="p-h1">파티 게임 입장</div>
-        <div class="p-band">닉네임을 입력해 주세요</div>
-        <input class="p-input hidden" id="pRoom" inputmode="numeric" maxlength="6" placeholder="방 코드 4자리">
-        <input class="p-input" id="pName" maxlength="10" placeholder="닉네임 (최대 10자)" autocomplete="off">
-        <button class="p-btn" id="pJoin">입장하기</button>
-        <div class="p-sub" id="pJoinMsg"></div>
+        <div class="p-main">
+          <div class="p-title">메리<br>크리스마스!</div>
+          <div class="emo-row"><span class="s">✨</span>🎅<span class="s">🎁</span></div>
+          <div class="card">
+            <div class="q">오늘의 닉네임은?</div>
+            <input class="p-input hidden" id="pRoom" inputmode="numeric" maxlength="6" placeholder="방 코드 4자리">
+            <input class="p-input" id="pName" maxlength="10" placeholder="닉네임 입력" autocomplete="off">
+          </div>
+          <div class="p-sub" id="pJoinMsg"></div>
+        </div>
+        <div class="p-foot"><button class="p-cta" id="pJoin">파티 입장하기</button></div>
       </section>
 
       <section class="screen" id="p-wait">
-        <div class="p-band" id="pWaitBand">입장 완료</div>
-        <div class="p-h1" id="pWaitName"></div>
-        <div class="p-sub">큰 화면에서 게임이 시작되면<br>이 화면이 자동으로 바뀌어요.</div>
-        <div class="scorebox"><div><b id="pWaitScore">0</b><span>내 점수</span></div><div><b id="pWaitRank">-</b><span>전체 순위</span></div></div>
-        <div class="p-small" id="pConn">연결 중…</div>
-        <button class="linkbtn" id="pSound">소리 켜짐</button>
+        <div class="p-main top">
+          <div class="card prof">
+            <div class="avatar" id="pAvatar">🦌</div>
+            <div><div class="lab">내 닉네임</div><div class="namepill" id="pWaitName"></div></div>
+          </div>
+          <div class="statgrid">
+            <div class="card stat"><div class="lab">⭐ 점수</div><div class="val red" id="pWaitScore">0</div></div>
+            <div class="card stat"><div class="lab">👑 순위</div><div class="val green" id="pWaitRank">-</div></div>
+          </div>
+          <div class="card tree">
+            <div><div class="t1">트리에 불이 켜지면</div><div class="t1 red">게임이 시작돼요</div><div class="p-small" id="pWaitBand" style="margin-top:6px">입장 완료</div></div>
+            <div class="big">🎄</div>
+          </div>
+          <div class="p-small"><span id="pConn">연결 중…</span> · <button class="linkbtn" id="pSound">소리 켜짐</button></div>
+        </div>
+        <div class="p-foot"><div class="p-cta wait">잠시만 기다려요…</div></div>
       </section>
 
       <section class="screen" id="p-tap">
-        <div class="p-band" id="pTapBand">준비!</div>
-        <div class="p-count hidden" id="pTapCd"></div>
-        <button class="tapbtn" id="pTapBtn" disabled><span class="n" id="pTapN">0</span><span class="l" id="pTapL">잠시 후 시작</span></button>
-        <div class="p-sub" id="pTapMsg"></div>
+        <div class="p-main">
+          <div class="chip" id="pTapBand">준비!</div>
+          <div class="p-count hidden" id="pTapCd"></div>
+          <button class="tapbtn" id="pTapBtn" disabled><span class="emo">🎁</span><span class="n" id="pTapN">0</span><span class="l" id="pTapL">잠시 후 시작</span></button>
+          <div class="p-sub" id="pTapMsg"></div>
+        </div>
       </section>
 
       <section class="screen" id="p-beat">
-        <div class="p-band" id="pBeatBand">1·2·3·4를 듣고, 8번째 박자에 누르세요</div>
-        <div class="bigbeat" id="pBeatNum"></div>
-        <div class="pbeats" id="pBeatDots"></div>
-        <button class="beatbtn" id="pBeatBtn" disabled>준비</button>
-        <div class="p-sub" id="pBeatMsg">화면과 진동에 맞춰 마음속으로 박자를 세어 주세요</div>
+        <div class="p-main">
+          <div class="chip" id="pBeatBand">🔔 1·2·3·4를 듣고 8번째 박자에!</div>
+          <div class="bigbeat" id="pBeatNum"></div>
+          <div class="pbeats" id="pBeatDots"></div>
+          <button class="beatbtn" id="pBeatBtn" disabled>준비</button>
+          <div class="p-sub" id="pBeatMsg">화면과 진동에 맞춰 마음속으로 박자를 세어 주세요</div>
+        </div>
       </section>
 
       <section class="screen" id="p-quiz">
-        <div class="pq">
-          <div class="p-band" id="pQNo" style="align-self:flex-start"></div>
-          <div class="q" id="pQText"></div>
-          <div class="tbar"><i id="pQBar"></i></div>
+        <div class="p-main top">
+          <div class="chip" id="pQNo"></div>
+          <div class="card qcard"><span class="hat">🎅</span><div class="q2" id="pQText"></div></div>
+          <div class="pq-bar"><i id="pQBar"></i></div>
           <div class="pchoices" id="pQChoices"></div>
           <div class="p-sub" id="pQMsg"></div>
         </div>
       </section>
 
       <section class="screen" id="p-qa">
-        <div class="verdict" id="pQaVerdict"></div>
-        <div class="p-h1" id="pQaGain"></div>
-        <div class="p-sub" id="pQaSub"></div>
+        <div class="p-main">
+          <div class="bigemo" id="pQaEmoji">🎉</div>
+          <div class="verdict" id="pQaVerdict"></div>
+          <div class="goldpill" id="pQaGain"></div>
+          <div class="p-sub" id="pQaSub"></div>
+        </div>
       </section>
 
       <section class="screen" id="p-res">
-        <div class="p-band">라운드 결과</div>
-        <div class="p-h1" id="pResGain"></div>
-        <div class="scorebox"><div><b id="pResScore">0</b><span>총점</span></div><div><b id="pResRank">-</b><span id="pResRankL">전체 순위</span></div></div>
-        <div class="p-sub">다음 게임을 기다려 주세요</div>
+        <div class="p-main">
+          <div class="bigemo">🎁</div>
+          <div class="p-title" style="font-size:46px">선물 도착!</div>
+          <div class="goldpill" id="pResGain"></div>
+          <div class="statgrid">
+            <div class="card stat"><div class="lab">⭐ 총점</div><div class="val red" id="pResScore">0</div></div>
+            <div class="card stat"><div class="lab">👑 <span id="pResRankL">순위</span></div><div class="val green" id="pResRank">-</div></div>
+          </div>
+          <div style="font-size:34px">🎄 🎁 🎄</div>
+        </div>
+        <div class="p-foot"><div class="p-cta wait">다음 게임을 기다려요</div></div>
       </section>
     </div>
   </div>
@@ -446,10 +519,24 @@ const S = {
 };
 const tS = () => 'pg-' + ROOM + '-s';   // 호스트 → 참가자 (상태)
 const tI = () => 'pg-' + ROOM + '-i';   // 참가자 → 호스트 (입력)
-const CH_COLORS = ['#2F6FED', '#1B2A4A', '#5B8DEF', '#3A4F7A'];
+const CH_COLORS = ['#B23A32', '#2F6B4F', '#D9A441', '#7A4A2A'];
+const AVATARS = ['🦌','⛄','🐻','🐧','🐱','🐰','🦊','🐶','🎅','🧸','🐹','🐼'];
+function avatarFor(id) { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return AVATARS[h % AVATARS.length]; }
+function makeSnow(n) { const box = document.createElement('div'); box.className = 'snow'; box.setAttribute('aria-hidden', 'true'); for (let k = 0; k < n; k++) { const f = document.createElement('i'); f.textContent = Math.random() < 0.8 ? '❄' : '✦'; f.style.left = (Math.random() * 100) + 'vw'; f.style.fontSize = (10 + Math.random() * 14) + 'px'; f.style.animationDuration = (9 + Math.random() * 10) + 's'; f.style.animationDelay = (-Math.random() * 18) + 's'; f.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2); box.appendChild(f); } document.body.prepend(box); }
 const NO = ['1', '2', '3', '4'];
 
+function resetZoom() {
+  try {
+    if (window.visualViewport && visualViewport.scale > 1.01) {
+      const m = document.querySelector('meta[name=viewport]');
+      const c = m.content; m.content = c + ', minimum-scale=1';
+      setTimeout(() => { m.content = c; }, 300);
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    }
+  } catch (e) {}
+}
 function show(prefix, id) {
+  if (prefix === 'p') resetZoom();
   document.querySelectorAll('[id^="' + prefix + '-"].screen').forEach(el => el.classList.toggle('on', el.id === id));
 }
 
@@ -540,6 +627,7 @@ function maybeResync() {   // 늦게 들어오거나 새로고침한 참가자�
 
 function hostInit() {
   document.body.classList.add('host');
+  makeSnow(18);
   $('hostRoot').classList.remove('hidden');
   $('hEv').textContent = CONFIG.EVENT_NAME;
   $('demoLink').href = location.pathname + '?role=host&demo=30';
@@ -705,7 +793,7 @@ function startTap() {
   const paks = $('paks'); paks.className = 'paks' + (mode === 'team' ? ' two' : '');
   const pakHTML = (i, name, color) => `<div class="pakbox" id="pakbox${i}">${name ? `<div class="team" style="color:${color}">${name}</div>` : ''}
      <div class="pak" id="pak${i}" style="--c:${color}"><div class="core"><div class="pct" id="pct${i}">0%</div><div class="lbl">박 체력</div></div></div></div>`;
-  paks.innerHTML = mode === 'team' ? pakHTML(0, '블루팀', '#2F6FED') + pakHTML(1, '네이비팀', '#1B2A4A') : pakHTML(0, '', '#2F6FED');
+  paks.innerHTML = mode === 'team' ? pakHTML(0, '레드팀', '#B23A32') + pakHTML(1, '그린팀', '#2F6B4F') : pakHTML(0, '', '#B23A32');
   $('tapTimer').innerHTML = sec + '<small>초</small>';
   $('tapLive').innerHTML = '';
   show('h', 'h-tap');
@@ -764,7 +852,7 @@ function burstFx(i) {
   const pak = $('pak' + i), box = $('pakbox' + i); if (!pak) return;
   pak.classList.add('burst');
   const b = document.createElement('div'); b.className = 'boom'; b.textContent = '펑!'; box.appendChild(b);
-  const colors = ['#2F6FED', '#1B2A4A', '#5B8DEF', '#9DB8F5', '#F2B53A'];
+  const colors = ['#B23A32', '#2F6B4F', '#D9A441', '#E8C77A', '#7E9C80'];
   for (let k = 0; k < 46; k++) {
     const c = document.createElement('i'); c.className = 'conf';
     const a = Math.random() * Math.PI * 2, d = rand(18, 40);
@@ -803,7 +891,7 @@ function finalizeTap() {
   if (g.mode === 'team') {
     entries.forEach(([id, n]) => { gained[id] = (g.teams[id] === g.win ? 70 : 35) + Math.round(30 * n / maxN); });
     const tot = tapTotals(g);
-    headline = `<em>${g.win === 0 ? '블루팀' : '네이비팀'}</em> 승리! · 블루 ${tot[0]}회 vs 네이비 ${tot[1]}회`;
+    headline = `<em>${g.win === 0 ? '레드팀' : '그린팀'}</em> 승리! · 레드 ${tot[0]}회 vs 그린 ${tot[1]}회`;
   } else {
     entries.forEach(([id, n]) => { gained[id] = Math.round(30 + 70 * n / maxN); });
     headline = g.burst ? '<em>박 터뜨리기 성공!</em> · 총 ' + tapTotals(g) + '회' : '아쉽게 실패! · 총 ' + tapTotals(g) + '회';
@@ -995,11 +1083,13 @@ function pMeta(score, rank) {
   if (score != null) S.set('pg_score_' + ROOM, [score, rank]);
   const [s, r] = S.get('pg_score_' + ROOM, [0, null]);
   $('pMe').innerHTML = P.name ? `<b>${esc(P.name)}</b> · ${s}점` : '';
+  if (P.name && $('pWaitName')) { $('pWaitName').textContent = P.name; $('pAvatar').textContent = avatarFor(P.id); }
   $('pWaitScore').textContent = s; $('pWaitRank').textContent = r ? r + '위' : '-';
 }
 
 function playerInit() {
   document.body.classList.add('player');
+  makeSnow(14);
   $('playerRoot').classList.remove('hidden');
   $('pEv').textContent = CONFIG.EVENT_NAME;
   if (!P.id) { P.id = uid(); S.set('pg_id', P.id); }
@@ -1007,10 +1097,10 @@ function playerInit() {
   if (!ROOM) $('pRoom').classList.remove('hidden');
   if (!NET) { $('pJoinMsg').textContent = SB_URL ? '연결 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.' : '아직 설정되지 않은 게임이에요. 진행자에게 문의해 주세요.'; $('pJoin').disabled = true; }
   $('pJoin').onclick = pJoin;
+  ['pName', 'pRoom'].forEach(id => $(id).addEventListener('blur', () => setTimeout(resetZoom, 100)));
   $('pName').addEventListener('keydown', e => { if (e.key === 'Enter') pJoin(); });
   $('pSound').onclick = () => { P.sound = !P.sound; S.set('pg_sound', P.sound); $('pSound').textContent = P.sound ? '소리 켜짐' : '소리 꺼짐'; };
   $('pSound').textContent = P.sound ? '소리 켜짐' : '소리 꺼짐';
-  document.addEventListener('touchmove', e => { if (e.target.tagName !== 'TEXTAREA') e.preventDefault(); }, { passive: false });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { wakeLock(); audioInit(); } });
   pMeta();
   show('p', 'p-join');
@@ -1024,6 +1114,7 @@ function pJoin() {
   P.name = clean(name); S.set('pg_name', P.name);
   audioInit(); wakeLock();
   $('pWaitName').textContent = P.name;
+  $('pAvatar').textContent = avatarFor(P.id);
   pMeta();
   show('p', 'p-wait');
   pConnect();
@@ -1052,7 +1143,7 @@ function pState(p) {
     case 'lobby':
       if (p.reset) pMeta(0, null);
       if (p.rejoin) send({ k: 'join', nm: P.name });
-      $('pWaitBand').textContent = '대기 중'; show('p', 'p-wait'); break;
+      $('pWaitBand').textContent = '입장 완료 · 다음 게임 대기 중'; show('p', 'p-wait'); break;
     case 'tap': pTap(p, recv); break;
     case 'tapEnd': pTapEnd(p); break;
     case 'beat': pBeat(p, recv); break;
@@ -1083,7 +1174,7 @@ function pTap(p, recv) {
   $('pTapN').textContent = '0'; $('pTapL').textContent = '잠시 후 시작'; $('pTapMsg').textContent = '';
   show('p', 'p-tap');
   if (p.teams && team == null) { $('pTapBand').textContent = '이번 라운드는 관전'; $('pTapMsg').textContent = '팀이 정해진 뒤 입장해서 다음 게임부터 참여할 수 있어요.'; P.tap = null; return; }
-  $('pTapBand').textContent = p.mode === 'team' ? (team === 0 ? '블루팀' : '네이비팀') : '다 함께 박 터뜨리기';
+  $('pTapBand').textContent = p.mode === 'team' ? (team === 0 ? '🎅 레드팀' : '🎄 그린팀') : '🎁 다 함께 박 터뜨리기';
   const startAt = recv + 3600, endAt = startAt + p.sec * 1000;
   const cdEl = $('pTapCd');
   const cdTick = () => {
@@ -1161,7 +1252,7 @@ function pQuiz(p, recv) {
   $('pQText').textContent = p.q;
   $('pQMsg').textContent = '';
   const box = $('pQChoices');
-  box.innerHTML = p.c.map((c, i) => `<button class="pchoice" data-i="${i}" style="--c:${CH_COLORS[i]}"><span class="no">${NO[i]}</span><span>${esc(c)}</span></button>`).join('');
+  box.innerHTML = p.c.map((c, i) => `<button class="pchoice" data-i="${i}" style="--c:${CH_COLORS[i]}"><span class="no">${NO[i]}</span><span class="tx">${esc(c)}</span><span class="heart">❤️</span></button>`).join('');
   box.querySelectorAll('.pchoice').forEach(b => b.addEventListener('pointerdown', e => {
     e.preventDefault();
     if (Q.ans != null || now() > deadline) return;
@@ -1184,9 +1275,12 @@ function pQa(p) {
   const mine = Q && Q.r === p.r && Q.qi === p.qi ? Q.ans : null;
   const gain = (p.g && p.g[P.id]) || 0;
   const v = $('pQaVerdict');
-  if (mine == null) { v.className = 'verdict no'; v.textContent = '미응답'; }
-  else if (mine === p.a) { v.className = 'verdict ok'; v.textContent = '정답!'; }
-  else { v.className = 'verdict no'; v.textContent = '오답'; }
+  const em = $('pQaEmoji');
+  if (mine == null) { v.className = 'verdict no'; v.textContent = '앗, 시간 초과!'; em.textContent = '⏰'; }
+  else if (mine === p.a) { v.className = 'verdict ok'; v.textContent = '정답이에요!'; em.textContent = '🎉'; }
+  else { v.className = 'verdict no'; v.textContent = '아쉬워요'; em.textContent = '⛄'; }
+  em.style.animation = 'none'; void em.offsetWidth; em.style.animation = '';
+  $('pQaGain').className = 'goldpill';
   $('pQaGain').textContent = gain ? '+' + gain + '점' : '';
   $('pQaSub').textContent = '정답은 ' + NO[p.a] + '번';
   show('p', 'p-qa');
@@ -1197,12 +1291,14 @@ function pRes(p) {
   const me = p.me && p.me[P.id];
   if (me) {
     const [rank, total, gained] = me;
-    $('pResGain').textContent = gained ? '+' + gained + '점' : '이번 라운드 0점';
+    $('pResGain').className = 'goldpill' + (gained ? '' : ' zero');
+    $('pResGain').textContent = gained ? '+' + gained + '점' : '이번엔 0점, 다음에 힘내요!';
     $('pResScore').textContent = total;
     $('pResRank').textContent = rank + '위';
-    $('pResRankL').textContent = '전체 ' + (p.total || '') + '명 중';
+    $('pResRankL').textContent = '순위 · ' + (p.total || '') + '명 중';
     pMeta(total, rank);
   } else {
+    $('pResGain').className = 'goldpill zero';
     $('pResGain').textContent = '다음 라운드부터 참여해요';
     send({ k: 'join', nm: P.name });
   }
