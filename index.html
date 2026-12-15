@@ -98,6 +98,7 @@ const CONFIG = {
   .tap-wrap{flex:1;display:flex;gap:3vw;align-items:center;min-height:0}
   .paks{flex:1;display:flex;justify-content:center;align-items:center;gap:6vw}
   .pakbox{display:flex;flex-direction:column;align-items:center;gap:1.4vh;position:relative}
+  .pod{position:relative}
   .pakbox .team{font-size:3.2vh;font-weight:800}
   .pak{--p:0;--c:var(--blue);position:relative;width:42vh;height:42vh;border-radius:50%;
        background:conic-gradient(var(--c) calc(var(--p)*1%), var(--line) 0);display:flex;align-items:center;justify-content:center;transition:transform .1s}
@@ -155,6 +156,23 @@ const CONFIG = {
   .st-word{font-family:'Jua',sans-serif;font-size:22vh;line-height:1;background:#fff;border-radius:40px;padding:4vh 6vw;box-shadow:0 6px 0 #F0E2CF}
   .st-guide{font-family:'Jua',sans-serif;font-size:3.4vh;text-align:center;line-height:1.5}
   .st-guide em{font-style:normal;color:var(--red)}
+  /* 전체 순위 */
+  .board{flex:1;display:flex;gap:3vw;min-height:0;padding-top:1vh}
+  .podium{width:46%;display:flex;align-items:flex-end;justify-content:center;gap:1.4vw;padding-bottom:2vh}
+  .pod{flex:1;display:flex;flex-direction:column;align-items:center;gap:1vh;opacity:0;transform:translateY(40px);transition:opacity .6s ease,transform .6s ease}
+  .pod.show{opacity:1;transform:none}
+  .pod .ava{font-size:7vh;line-height:1}
+  .pod .nm{font-family:'Jua',sans-serif;font-size:3.2vh;text-align:center;word-break:keep-all;max-width:100%}
+  .pod .sc{font-family:'Jua',sans-serif;font-size:2.6vh;color:var(--gray)}
+  .pod .blk{width:100%;border-radius:18px 18px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:1.6vh;font-family:'Jua',sans-serif;font-size:6vh;color:#fff}
+  .pod.p1 .blk{height:30vh;background:var(--gold);box-shadow:inset 0 -6px 0 #B8862E}
+  .pod.p2 .blk{height:21vh;background:var(--green-s);box-shadow:inset 0 -6px 0 #5F7A61}
+  .pod.p3 .blk{height:15vh;background:#C98E6B;box-shadow:inset 0 -6px 0 #A56F50}
+  .pod.p1 .nm{font-size:4.2vh;color:var(--red)}
+  .pod .crown{font-size:5vh;line-height:1;height:5vh}
+  .brest{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;column-gap:2.4vw;align-content:start;min-height:0;overflow:hidden}
+  .brest .rrow{font-size:2.5vh}
+  .bmore{grid-column:1/-1;font-size:2vh;color:var(--gray);padding-top:1vh}
   /* 결과 */
   .res-wrap{flex:1;display:flex;gap:4vw;min-height:0;padding-top:1vh}
   .res-col{display:flex;flex-direction:column;min-height:0;overflow:hidden}
@@ -410,6 +428,15 @@ const CONFIG = {
             <div class="caption">실시간 정답 TOP 5</div>
             <div class="livelist" id="stLive"></div>
           </div>
+        </div>
+      </section>
+
+      <section class="screen" id="h-board">
+        <div class="h-title">🏆 전체 순위</div>
+        <div class="winner-line" id="bdLine"></div>
+        <div class="board">
+          <div class="podium" id="bdPodium"></div>
+          <div class="brest" id="bdRest"></div>
         </div>
       </section>
 
@@ -768,6 +795,7 @@ function toLobby(broadcast = true) {
   renderLobby(); show('h', 'h-lobby');
   setCtrl([
     ['전체화면', toggleFS],
+    ['🏆 전체 순위 보기', showBoard, 'primary'],
     ['점수 초기화', () => { if (confirm('모든 참가자의 점수를 0으로 만들까요?')) { Object.values(H.players).forEach(p => p.s = 0); hSave(); hb({ ph: 'lobby', reset: 1 }); } }],
     ['참가자 목록 비우기', () => { if (confirm('참가자 목록을 비울까요? (참가자는 다시 입장해야 해요)')) { H.players = {}; hSave(); renderLobby(); hb({ ph: 'lobby', reset: 1, rejoin: 1 }); } }],
     ['새 방 만들기', () => { if (confirm('새 방 코드를 만들까요? QR 코드가 바뀌고 참가자는 다시 입장해야 해요.')) { ROOM = String(Math.floor(1000 + Math.random() * 9000)); H.players = {}; H.seq += 5; hSave(); history.replaceState(null, '', location.pathname + '?role=host&room=' + ROOM + (DEMO ? '&demo=' + DEMO : '')); connectInbox(); renderJoinInfo(); renderLobby(); } }],
@@ -1166,6 +1194,43 @@ function demoStroop(g) {
 }
 
 /* ---------------- 결과 / 리더보드 ---------------- */
+function showBoard() {
+  hClear(); H.g = null;
+  const ranked = rankAll();
+  if (!ranked.length) { alert('입장한 참가자가 없어요.'); return; }
+  const me = {};
+  ranked.forEach(x => me[x.id] = [x.rank, x.s, 0]);
+  hb({ ph: 'board', me, total: ranked.length });
+  const played = ranked.some(x => x.s > 0);
+  $('bdLine').innerHTML = played ? `현재 ${ranked.length}명 참가 · 1위는 누구일까요?` : '아직 점수가 없어요. 게임을 먼저 진행해 주세요';
+  const pod = [ranked[1], ranked[0], ranked[2]];
+  const cls = ['p2', 'p1', 'p3'];
+  $('bdPodium').innerHTML = pod.map((x, i) => x ? `<div class="pod ${cls[i]}" id="pod${cls[i]}"><div class="crown">${cls[i] === 'p1' ? '👑' : ''}</div><div class="ava">${avatarFor(x.id)}</div><div class="nm">${esc(x.n)}</div><div class="sc">${x.s}점</div><div class="blk">${x.rank}</div></div>` : `<div class="pod ${cls[i]}" style="visibility:hidden"></div>`).join('');
+  const rest = ranked.slice(3, 19);
+  $('bdRest').innerHTML = rest.map(x => `<div class="rrow"><span class="rk">${x.rank}</span><span class="nm">${esc(x.n)}</span><span class="sc">${x.s}</span></div>`).join('')
+    + (ranked.length > 19 ? `<div class="bmore">외 ${ranked.length - 19}명 · 내 순위는 휴대폰에서 확인하세요</div>` : '');
+  show('h', 'h-board');
+  // 4위 이하 → 3위 → 2위 → 1위 순서로 공개
+  [...$('bdRest').querySelectorAll('.rrow')].reverse().forEach((r, i) => ht(() => r.classList.add('show'), 300 + i * 120));
+  const base = 600 + rest.length * 120;
+  ht(() => { const e = $('podp3'); if (e) { e.classList.add('show'); beep(880, 0.15, 0.3); } }, base + 600);
+  ht(() => { const e = $('podp2'); if (e) { e.classList.add('show'); beep(1047, 0.15, 0.3); } }, base + 1800);
+  ht(() => { $('bdLine').innerHTML = played ? '두구두구… 현재 1위는!' : $('bdLine').innerHTML; }, base + 2600);
+  ht(() => {
+    const e = $('podp1'); if (!e) return;
+    e.classList.add('show'); beep(1568, 0.3, 0.35);
+    if (played) $('bdLine').innerHTML = `현재 1위 <em>${esc(ranked[0].n)}</em> · ${ranked[0].s}점!`;
+    const colors = ['#B23A32', '#2F6B4F', '#D9A441', '#E8C77A', '#7E9C80'];
+    for (let k = 0; k < 50; k++) {
+      const c = document.createElement('i'); c.className = 'conf';
+      const a = Math.random() * Math.PI * 2, d = rand(14, 34);
+      c.style.cssText = `top:30%;--x:${Math.cos(a) * d}vh;--y:${Math.sin(a) * d}vh;--r:${rand(-400, 400)}deg;background:${colors[k % colors.length]}`;
+      e.appendChild(c);
+    }
+  }, base + 4200);
+  setCtrl([['전체화면', toggleFS]], [['다시 공개', showBoard], ['로비로 돌아가기', () => toLobby(), 'primary']]);
+}
+
 function rankAll() {
   const arr = Object.entries(H.players).map(([id, p]) => ({ id, n: p.n, s: p.s })).sort((a, b) => b.s - a.s);
   let rank = 0, prev = null;
@@ -1320,6 +1385,12 @@ function pState(p) {
     case 'quiz': pQuiz(p, recv); break;
     case 'qa': pQa(p); break;
     case 'res': pRes(p); break;
+    case 'board': {
+      const me = p.me && p.me[P.id];
+      if (me) pMeta(me[1], me[0]);
+      $('pWaitBand').textContent = '🏆 전체 순위 공개 중 · 내 순위 ' + (me ? me[0] + '위 / ' + p.total + '명' : '-');
+      show('p', 'p-wait'); break;
+    }
     case 'st': pStroop(p, recv); break;
     case 'stEnd': if (P.st && P.st.r === p.r) pStStop(); break;
   }
