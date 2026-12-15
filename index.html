@@ -274,6 +274,11 @@ const CONFIG = {
   .qcard .q2{font-family:'Jua',sans-serif;font-size:24px;line-height:1.35;word-break:keep-all}
   .pq-bar{width:100%;height:8px;background:#F1E4D2;border-radius:4px;overflow:hidden}
   .pq-bar i{display:block;height:100%;background:var(--green);width:100%;border-radius:4px}
+  .live{display:flex;justify-content:space-between;align-items:center;width:100%;font-family:'Jua',sans-serif;font-size:17px;color:var(--cocoa);margin-top:-4px}
+  .live .sec{color:var(--red)}
+  .live .sec.hurry{animation:hurry .5s ease infinite alternate}
+  @keyframes hurry{to{transform:scale(1.15)}}
+  .live .cnt b{font-weight:400;color:var(--green)}
   .pchoices{display:grid;grid-template-columns:1fr;gap:10px;width:100%}
   .pchoice{display:flex;align-items:center;gap:12px;height:56px;padding:0 18px;border:2px solid transparent;border-radius:999px;background:#fff;box-shadow:0 3px 0 #F0E2CF;
            font-family:'Jua',sans-serif;font-size:21px;text-align:left;color:var(--cocoa)}
@@ -523,6 +528,7 @@ const CONFIG = {
           <div class="chip" id="pQNo"></div>
           <div class="card qcard"><span class="hat">🎅</span><div class="q2" id="pQText"></div></div>
           <div class="pq-bar"><i id="pQBar"></i></div>
+          <div class="live"><span class="sec" id="pQSec"></span><span class="cnt" id="pQCnt"></span></div>
           <div class="pchoices" id="pQChoices"></div>
           <div class="p-sub" id="pQMsg"></div>
         </div>
@@ -542,6 +548,7 @@ const CONFIG = {
           <div class="chip" id="pOxNo"></div>
           <div class="card qcard"><span class="hat">⛄</span><div class="q2" id="pOxText"></div></div>
           <div class="pq-bar"><i id="pOxBar"></i></div>
+          <div class="live"><span class="sec" id="pOxSec"></span><span class="cnt" id="pOxCnt"></span></div>
           <div class="oxbtns"><button class="oxbtn o" data-c="0">O</button><button class="oxbtn x" data-c="1">X</button></div>
           <div class="p-sub" id="pOxMsg"></div>
         </div>
@@ -724,7 +731,7 @@ const H = {
   g: null, timers: [], ch: null, sb: null, quizText: '', quiz: [], oxText: '', ox: [], editKind: 'quiz', raf: 0, demo: [],
 };
 const ht = (fn, ms) => { const t = setTimeout(fn, ms); H.timers.push(t); return t; };
-function hClear() { H.timers.forEach(clearTimeout); H.timers = []; cancelAnimationFrame(H.raf); $('cd').classList.add('hidden'); }
+function hClear() { H.timers.forEach(t => { clearTimeout(t); clearInterval(t); }); H.timers = []; cancelAnimationFrame(H.raf); $('cd').classList.add('hidden'); }
 function hSave() { S.set('pg_host', { room: ROOM, players: H.players, seq: H.seq, round: H.round }); }
 
 function hb(p) {           // 호스트 → 전원 방송 (한 번에 100명에게 전달되므로 꼭 필요할 때만)
@@ -1096,7 +1103,8 @@ function nextQuestion() {
   const g = H.g; hClear();
   g.qi++; g.ans = {}; g.open = true;
   const q = H.quiz[g.qi];
-  hb({ ph: 'quiz', r: g.r, qi: g.qi, n: H.quiz.length, q: q.q, c: q.c, sec: g.sec });
+  hb({ ph: 'quiz', r: g.r, qi: g.qi, n: H.quiz.length, q: q.q, c: q.c, sec: g.sec, tot: Object.keys(H.players).length });
+  g.lastSentCnt = 0; startLiveCount('quiz');
   $('qNo').textContent = 'Q' + (g.qi + 1) + ' / ' + H.quiz.length;
   $('qText').textContent = q.q;
   $('qChoices').innerHTML = q.c.map((c, i) => `<div class="choice" id="ch${i}" style="--c:${CH_COLORS[i]}"><div class="fill" id="chf${i}"></div><div class="no">${NO[i]}</div><div class="txt">${esc(c)}</div><div class="cnt" id="chc${i}"></div></div>`).join('');
@@ -1107,6 +1115,15 @@ function nextQuestion() {
   if (DEMO) demoQuiz(g, q);
   ht(() => { $('qResp').textContent = '마감 · 집계 중…'; }, g.sec * 1000);
   ht(revealQuiz, g.sec * 1000 + 2500);  // 늦게 도착하는 응답을 위한 여유
+}
+function startLiveCount(kind) {
+  const g = H.g;
+  const tick = () => {
+    if (H.g !== g || !g.open) return;
+    const n = Object.keys(g.ans).length, t = kind === 'ox' ? g.alive.size : Object.keys(H.players).length;
+    if (n !== g.lastSentCnt) { g.lastSentCnt = n; rest(tS(), 'c', { r: g.r, qi: g.qi, n, t }); }
+  };
+  const iv = setInterval(tick, 2500); H.timers.push(iv);
 }
 function updateResp() {
   const g = H.g; if (!g || g.type !== 'quiz' || !g.open) return;
@@ -1163,6 +1180,7 @@ function nextOX() {
   g.qi++; g.ans = {}; g.open = true; g.lastOut = [];
   const q = H.ox[g.qi];
   hb({ ph: 'ox', r: g.r, qi: g.qi, n: H.ox.length, q: q.q, sec: g.sec, alive: [...g.alive] });
+  g.lastSentCnt = 0; startLiveCount('ox');
   $('oxNo').textContent = 'Q' + (g.qi + 1) + ' / ' + H.ox.length;
   $('oxText').textContent = q.q;
   ['oxO', 'oxX'].forEach(id => $(id).className = 'oxm ' + (id === 'oxO' ? 'o' : 'x'));
@@ -1378,6 +1396,7 @@ function pConnect() {
   P.sb = window.supabase.createClient(SB_URL, SB_KEY);
   P.ch = P.sb.channel(tS(), { config: { broadcast: { self: false } } })
     .on('broadcast', { event: 's' }, ({ payload }) => pState(payload))
+    .on('broadcast', { event: 'c' }, ({ payload }) => pCount(payload))
     .subscribe(st => {
       const txt = { SUBSCRIBED: '연결됨', CHANNEL_ERROR: '연결 오류 · 자동 재시도 중', TIMED_OUT: '연결 지연 · 자동 재시도 중', CLOSED: '연결 끊김' }[st] || '연결 중…';
       $('pConn').textContent = txt;
@@ -1407,6 +1426,24 @@ function pState(p) {
     case 'oxa': pOxa(p); break;
     case 'oxr': pOxr(p); break;
   }
+}
+
+/* ---- 실시간 남은 시간·응답 수 ---- */
+function liveTimer(secEl, deadline) {
+  const el = $(secEl);
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((deadline - now()) / 1000));
+    el.textContent = left > 0 ? '⏱ ' + left + '초' : '⏱ 마감';
+    el.classList.toggle('hurry', left > 0 && left <= 3);
+    if (left > 0) pt(tick, 200);
+  };
+  tick();
+}
+function setCnt(elId, n, t) { $(elId).innerHTML = '👥 <b>' + n + '</b> / ' + t + '명 응답'; }
+function pCount(c) {
+  if (!c) return;
+  if (P.quiz && P.quiz.r === c.r && P.quiz.qi === c.qi) setCnt('pQCnt', Math.max(c.n, P.quiz.ans != null ? 1 : 0), c.t);
+  if (P.ox && P.ox.r === c.r && P.ox.qi === c.qi) setCnt('pOxCnt', Math.max(c.n, P.ox.ans != null ? 1 : 0), c.t);
 }
 
 /* ---- A: 연타 ---- */
@@ -1505,6 +1542,8 @@ function pBeat(p, recv) {
 function pQuiz(p, recv) {
   const deadline = recv + p.sec * 1000;
   const Q = P.quiz = { r: p.r, qi: p.qi, ans: null };
+  liveTimer('pQSec', deadline);
+  setCnt('pQCnt', 0, p.tot || '?');
   $('pQNo').textContent = 'Q' + (p.qi + 1) + ' / ' + p.n;
   $('pQText').textContent = p.q;
   $('pQMsg').textContent = '';
@@ -1548,6 +1587,8 @@ function pOx(p, recv) {
   const alive = Array.isArray(p.alive) && p.alive.includes(P.id);
   const O = P.ox = { r: p.r, qi: p.qi, ans: null, alive };
   const deadline = recv + p.sec * 1000;
+  liveTimer('pOxSec', deadline);
+  setCnt('pOxCnt', 0, (p.alive || []).length);
   $('pOxNo').textContent = (alive ? '🎄 생존 중 · ' : '☃️ 관전 중 · ') + 'Q' + (p.qi + 1) + ' / ' + p.n;
   $('pOxText').textContent = p.q;
   const btns = document.querySelectorAll('#p-ox .oxbtn');
