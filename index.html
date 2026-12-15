@@ -1118,7 +1118,7 @@ function startStroop() {
   const cycle = () => {
     const w = Math.floor(Math.random() * 4); let c = Math.floor(Math.random() * 4); if (c === w) c = (c + 1) % 4;
     $('stWord').textContent = ST_COLORS[w].k; $('stWord').style.color = ST_COLORS[c].c;
-    $('stGuide').innerHTML = '이 글자의 정답은 <em style="color:' + ST_COLORS[c].c + '">' + ST_COLORS[c].k + '</em>!<br>10개 넘게 맞히면 \'글자를 읽는\' 함정 문제도 나와요';
+    $('stGuide').innerHTML = '이 글자의 정답은 <em style="color:' + ST_COLORS[c].c + '">' + ST_COLORS[c].k + '</em>!<br>맞힐수록 버튼 글자색과 위치가 헷갈리게 바뀌어요';
   };
   cycle(); H.timers.push(setInterval(cycle, 1600));
   countdown(() => {
@@ -1522,11 +1522,7 @@ function stNext() {
   const word = Math.floor(Math.random() * 4);
   let color = Math.floor(Math.random() * 4);
   if (color === word && Math.random() < 0.85) color = (color + 1 + Math.floor(Math.random() * 3)) % 4;
-  const mode = T.n >= 10 && Math.random() < 0.25 ? 'read' : 'color';     // 10개부터 함정: 글자 읽기
-  T.item = { word, color, mode, ans: mode === 'color' ? color : word };
-  const m = $('pStMode');
-  if (mode === 'read') { m.className = 'chip read'; m.textContent = "📖 이번엔 글자를 '읽어요'!"; }
-  else { m.className = 'chip'; m.textContent = "🎨 글자의 '색깔'을 골라요"; }
+  T.item = { word, color, ans: color };   // 항상 글자의 '색깔'이 정답
   $('pStWord').textContent = ST_COLORS[word].k; $('pStWord').style.color = ST_COLORS[color].c;
   const order = T.n >= 15 ? [0, 1, 2, 3].sort(() => Math.random() - 0.5) : [0, 1, 2, 3];   // 15개부터 버튼 위치 섞기
   let labelColors = null;
