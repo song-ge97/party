@@ -79,7 +79,7 @@ const CONFIG = {
   .chips{margin-top:1.6vh;flex:1;overflow:hidden;display:flex;flex-wrap:wrap;align-content:flex-start;gap:.8vh .6vw}
   .chip{font-size:1.9vh;padding:.6vh 1vw;border:1px solid var(--line);border-radius:999px;background:#fff;animation:pop .35s ease}
   @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
-  .games{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vw;padding-top:1.6vh}
+  .games{display:grid;grid-template-columns:repeat(5,1fr);gap:1.4vw;padding-top:1.6vh}
   .gcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:1.6vh 1.2vw;display:flex;flex-direction:column;gap:.8vh}
   .gcard .gname{font-size:2.3vh;font-weight:800}
   .gcard .gname small{color:var(--blue);font-size:1.7vh;margin-right:6px}
@@ -170,6 +170,11 @@ const CONFIG = {
   @keyframes dropnum{0%{transform:scale(1.25)}100%{transform:scale(1)}}
   .chips.small{justify-content:center}
   .chips.small .chip{font-size:2vh}
+  /* 컬러 스트룹 */
+  .st-demo{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh}
+  .st-word{font-family:'Jua',sans-serif;font-size:22vh;line-height:1;background:#fff;border-radius:40px;padding:4vh 6vw;box-shadow:0 6px 0 #F0E2CF}
+  .st-guide{font-family:'Jua',sans-serif;font-size:3.4vh;text-align:center;line-height:1.5}
+  .st-guide em{font-style:normal;color:var(--red)}
   /* 결과 */
   .res-wrap{flex:1;display:flex;gap:4vw;min-height:0;padding-top:1vh}
   .res-col{display:flex;flex-direction:column;min-height:0;overflow:hidden}
@@ -304,6 +309,17 @@ const CONFIG = {
   .oxbtn.dim{opacity:.3}
   .oxbtn:disabled{color:var(--c)}
   #pOxaSub{white-space:pre-line}
+  .stcard{display:flex;align-items:center;justify-content:center;height:150px;transition:transform .1s}
+  .stcard .w{font-family:'Jua',sans-serif;font-size:76px;line-height:1}
+  .stcard.ok{animation:okpop .25s ease}
+  @keyframes okpop{50%{transform:scale(1.06)}}
+  .stcard.bad{animation:shake .4s ease;background:#FBE3DF}
+  @keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+  .stbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+  .stbtn{height:74px;border-radius:24px;border:none;background:#fff;box-shadow:0 4px 0 #F0E2CF;font-family:'Jua',sans-serif;font-size:30px;color:var(--cocoa);touch-action:manipulation;transition:transform .06s}
+  .stbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #F0E2CF}
+  .stbtn:disabled{opacity:.5}
+  .chip.read{background:var(--gold);color:#fff;box-shadow:0 2px 0 #B8862E;animation:pop .3s ease}
   .goldpill.zero{background:#fff;color:var(--gray);box-shadow:0 3px 0 #F0E2CF;font-size:22px}
 </style>
 </head>
@@ -373,6 +389,14 @@ const CONFIG = {
             </div>
             <button class="btn primary" id="startOx">게임 시작</button>
           </div>
+          <div class="gcard">
+            <div class="gname"><small>E</small>컬러 스트룹</div>
+            <div class="gdesc">'파랑'이 노란색이면 정답은 노랑! 제한 시간 동안 최대한 많이.</div>
+            <div class="opts">
+              <select id="optStSec"><option value="20">20초</option><option value="30" selected>30초</option><option value="45">45초</option></select>
+            </div>
+            <button class="btn primary" id="startSt">게임 시작</button>
+          </div>
         </div>
       </section>
 
@@ -427,6 +451,22 @@ const CONFIG = {
               <div class="winner-line" id="oxOutMsg" style="text-align:center"></div>
               <div class="chips small" id="oxSurv"></div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="h-st">
+        <div class="h-title">컬러 스트룹</div>
+        <div><span class="h-sub" id="stSub">글자의 뜻이 아니라 '색깔'을 고르세요!</span></div>
+        <div class="tap-wrap">
+          <div class="st-demo">
+            <div class="st-word" id="stWord">파랑</div>
+            <div class="st-guide" id="stGuide"></div>
+          </div>
+          <div class="side">
+            <div class="timer-big" id="stTimer">30<small>초</small></div>
+            <div class="caption">실시간 정답 TOP 5</div>
+            <div class="livelist" id="stLive"></div>
           </div>
         </div>
       </section>
@@ -563,6 +603,17 @@ const CONFIG = {
         </div>
       </section>
 
+      <section class="screen" id="p-st">
+        <div class="p-main top">
+          <div class="chip" id="pStMode">🎨 글자의 '색깔'을 골라요</div>
+          <div class="live"><span class="sec" id="pStSec"></span><span class="cnt" id="pStCnt"></span></div>
+          <div class="card stcard" id="pStCard"><span class="w" id="pStWord">준비</span></div>
+          <div class="p-count hidden" id="pStCd"></div>
+          <div class="stbtns" id="pStBtns"></div>
+          <div class="p-sub" id="pStMsg"></div>
+        </div>
+      </section>
+
       <section class="screen" id="p-res">
         <div class="p-main">
           <div class="bigemo">🎁</div>
@@ -606,6 +657,7 @@ const S = {
 const tS = () => 'pg-' + ROOM + '-s';   // 호스트 → 참가자 (상태)
 const tI = () => 'pg-' + ROOM + '-i';   // 참가자 → 호스트 (입력)
 const CH_COLORS = ['#B23A32', '#2F6B4F', '#D9A441', '#7A4A2A'];
+const ST_COLORS = [{ k: '빨강', c: '#E0413A' }, { k: '파랑', c: '#2F6FED' }, { k: '노랑', c: '#E6B000' }, { k: '초록', c: '#2E9E57' }];
 const AVATARS = ['🦌','⛄','🐻','🐧','🐱','🐰','🦊','🐶','🎅','🧸','🐹','🐼'];
 function avatarFor(id) { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return AVATARS[h % AVATARS.length]; }
 function makeSnow(n) { const box = document.createElement('div'); box.className = 'snow'; box.setAttribute('aria-hidden', 'true'); for (let k = 0; k < n; k++) { const f = document.createElement('i'); f.textContent = Math.random() < 0.8 ? '❄' : '✦'; f.style.left = (Math.random() * 100) + 'vw'; f.style.fontSize = (10 + Math.random() * 14) + 'px'; f.style.animationDuration = (9 + Math.random() * 10) + 's'; f.style.animationDelay = (-Math.random() * 18) + 's'; f.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2); box.appendChild(f); } document.body.prepend(box); }
@@ -838,6 +890,7 @@ function bindHostUI() {
   $('startBeat').onclick = () => { audioInit(); startBeat(); };
   $('startQuiz').onclick = () => { audioInit(); startQuiz(); };
   $('startOx').onclick = () => { audioInit(); startOX(); };
+  $('startSt').onclick = () => { audioInit(); startStroop(); };
   const openEdit = kind => {
     H.editKind = kind;
     $('editTitle').textContent = kind === 'ox' ? 'OX 문제 편집' : '퀴즈 문제 편집';
@@ -884,6 +937,13 @@ function hMsg(m) {
       if (g && g.type === 'beat' && m.r === g.r && !g.final && g.errs[m.id] == null) {
         const e = Math.round(Number(m.e));
         if (isFinite(e) && Math.abs(e) <= 1500) { ensurePlayer(m.id); g.errs[m.id] = e; }
+      }
+      break;
+    case 'st':
+      if (g && g.type === 'st' && m.r === g.r && !g.final) {
+        ensurePlayer(m.id);
+        const n = Math.max(0, Math.min(Number(m.n) || 0, g.sec * 4));
+        if (n >= (g.counts[m.id] || 0)) { g.counts[m.id] = n; g.wrong[m.id] = Math.max(0, Number(m.w) || 0); }
       }
       break;
     case 'ox':
@@ -1161,6 +1221,69 @@ function finalizeQuiz() {
   finishRound('스피드 퀴즈', headline, '퀴즈 TOP 5', g.pts, top);
 }
 
+/* ---------------- 게임 E: 컬러 스트룹 ---------------- */
+function startStroop() {
+  hClear();
+  if (!Object.keys(H.players).length) { alert('입장한 참가자가 없어요.'); return; }
+  const sec = +$('optStSec').value;
+  H.round++;
+  const g = H.g = { type: 'st', r: H.round, sec, counts: {}, wrong: {}, ended: false, final: false, endsAt: 0 };
+  hb({ ph: 'st', r: g.r, sec });
+  $('stTimer').innerHTML = sec + '<small>초</small>';
+  $('stLive').innerHTML = '';
+  show('h', 'h-st');
+  setCtrl([['중단하고 로비로', () => toLobby()]], [['지금 종료', () => endStroop()]]);
+  // 큰 화면 예시 글자 순환
+  const cycle = () => {
+    const w = Math.floor(Math.random() * 4); let c = Math.floor(Math.random() * 4); if (c === w) c = (c + 1) % 4;
+    $('stWord').textContent = ST_COLORS[w].k; $('stWord').style.color = ST_COLORS[c].c;
+    $('stGuide').innerHTML = '이 글자의 정답은 <em style="color:' + ST_COLORS[c].c + '">' + ST_COLORS[c].k + '</em>!<br>10개 넘게 맞히면 \'글자를 읽는\' 함정 문제도 나와요';
+  };
+  cycle(); H.timers.push(setInterval(cycle, 1600));
+  countdown(() => {
+    g.endsAt = now() + sec * 1000;
+    ht(() => endStroop(), sec * 1000);
+    if (DEMO) demoStroop(g);
+    const loop = () => {
+      if (H.g !== g || g.ended) return;
+      $('stTimer').innerHTML = Math.max(0, Math.ceil((g.endsAt - now()) / 1000)) + '<small>초</small>';
+      const top = Object.entries(g.counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      $('stLive').innerHTML = top.map(([id, n], i) => `<div class="row"><span>${i + 1}. ${esc(H.players[id] ? H.players[id].n : '?')}</span><b>${n}개</b></div>`).join('');
+      ht(loop, 300);
+    };
+    loop();
+  });
+}
+function endStroop() {
+  const g = H.g; if (!g || g.type !== 'st' || g.ended) return;
+  g.ended = true; hClear();
+  hb({ ph: 'stEnd', r: g.r });
+  $('stTimer').innerHTML = '집계 중<small>…</small>';
+  setCtrl([['중단하고 로비로', () => toLobby()]], []);
+  ht(finalizeStroop, 6500);
+}
+function finalizeStroop() {
+  const g = H.g; if (!g) return; g.final = true;
+  const entries = Object.entries(g.counts).filter(([, n]) => n > 0);
+  const maxN = Math.max(1, ...entries.map(e => e[1]));
+  const gained = {};
+  entries.forEach(([id, n]) => { gained[id] = Math.round(30 + 70 * n / maxN); });
+  const top = entries.sort((a, b) => (b[1] - a[1]) || ((g.wrong[a[0]] || 0) - (g.wrong[b[0]] || 0))).slice(0, 5)
+    .map(([id, n]) => ({ id, label: n + '개' + (g.wrong[id] ? ' · 실수 ' + g.wrong[id] : '') }));
+  const best = top[0];
+  const headline = best ? `스트룹 챔피언 <em>${esc(H.players[best.id].n)}</em> · 정답 ${g.counts[best.id]}개` : '기록이 없어요';
+  finishRound('컬러 스트룹', headline, '정답 TOP 5', gained, top);
+}
+function demoStroop(g) {
+  const rate = {}; H.demo.forEach(id => rate[id] = rand(0.8, 1.8));
+  const t0 = now();
+  const iv = setInterval(() => {
+    if (H.g !== g || g.ended) return clearInterval(iv);
+    const el = (now() - t0) / 1000;
+    H.demo.forEach(id => hMsg({ k: 'st', id, r: g.r, n: Math.floor(el * rate[id]), w: Math.floor(el / 6) }));
+  }, 900);
+}
+
 /* ---------------- 게임 D: OX 서바이벌 ---------------- */
 function startOX() {
   hClear();
@@ -1423,6 +1546,8 @@ function pState(p) {
     case 'qa': pQa(p); break;
     case 'res': pRes(p); break;
     case 'ox': pOx(p, recv); break;
+    case 'st': pStroop(p, recv); break;
+    case 'stEnd': if (P.st && P.st.r === p.r) pStStop(); break;
     case 'oxa': pOxa(p); break;
     case 'oxr': pOxr(p); break;
   }
@@ -1580,6 +1705,94 @@ function pQa(p) {
   $('pQaGain').textContent = gain ? '+' + gain + '점' : '';
   $('pQaSub').textContent = '정답은 ' + NO[p.a] + '번';
   show('p', 'p-qa');
+}
+
+/* ---- E: 컬러 스트룹 ---- */
+function pStroop(p, recv) {
+  const T = P.st = { r: p.r, n: 0, w: 0, combo: 0, active: false, queued: false, lastSent: -1, item: null, lock: 0 };
+  const startAt = recv + 3600, endAt = startAt + p.sec * 1000;
+  $('pStMode').className = 'chip'; $('pStMode').textContent = "🎨 글자의 '색깔'을 골라요";
+  $('pStWord').textContent = '준비'; $('pStWord').style.color = 'var(--cocoa)';
+  $('pStMsg').textContent = "'파랑'이 노란색으로 보이면 → 노랑!";
+  $('pStCnt').textContent = ''; $('pStSec').textContent = '⏱ ' + p.sec + '초';
+  stButtons(false);
+  show('p', 'p-st');
+  if (now() > endAt) { T.queued = true; $('pStMsg').textContent = '이번 라운드는 이미 끝났어요. 다음 게임을 기다려 주세요.'; return; }
+  const cdEl = $('pStCd');
+  const cdTick = () => {
+    const left = startAt - now();
+    if (left > 0) { cdEl.classList.remove('hidden'); const k = Math.ceil(left / 1000 - 0.6); cdEl.textContent = k > 0 ? k : '!'; pt(cdTick, 100); return; }
+    cdEl.classList.add('hidden');
+  };
+  cdTick();
+  pt(() => {
+    if (now() > endAt) return;
+    T.active = true; $('pStMsg').textContent = '';
+    liveTimer('pStSec', endAt);
+    if (navigator.vibrate) navigator.vibrate(80);
+    stNext();
+    const periodic = () => {   // 3~4.5초마다 정답 수만 전송
+      if (!T.active || now() > endAt - 2000) return;
+      if (T.n !== T.lastSent) { T.lastSent = T.n; send({ k: 'st', r: T.r, n: T.n, w: T.w }); }
+      pt(periodic, rand(3000, 4500));
+    };
+    pt(periodic, rand(1500, 3500));
+  }, Math.max(0, startAt - now()));
+  pt(pStStop, Math.max(0, endAt - now()));
+}
+function stButtons(enabled, order, labelColors) {
+  order = order || [0, 1, 2, 3];
+  const box = $('pStBtns');
+  box.innerHTML = order.map((ci, i) => `<button class="stbtn" data-i="${ci}" style="color:${labelColors ? labelColors[i] : 'var(--cocoa)'}" ${enabled ? '' : 'disabled'}>${ST_COLORS[ci].k}</button>`).join('');
+  box.querySelectorAll('.stbtn').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); stAnswer(+b.dataset.i); }));
+}
+function stNext() {
+  const T = P.st; if (!T || !T.active) return;
+  const word = Math.floor(Math.random() * 4);
+  let color = Math.floor(Math.random() * 4);
+  if (color === word && Math.random() < 0.85) color = (color + 1 + Math.floor(Math.random() * 3)) % 4;
+  const mode = T.n >= 10 && Math.random() < 0.25 ? 'read' : 'color';     // 10개부터 함정: 글자 읽기
+  T.item = { word, color, mode, ans: mode === 'color' ? color : word };
+  const m = $('pStMode');
+  if (mode === 'read') { m.className = 'chip read'; m.textContent = "📖 이번엔 글자를 '읽어요'!"; }
+  else { m.className = 'chip'; m.textContent = "🎨 글자의 '색깔'을 골라요"; }
+  $('pStWord').textContent = ST_COLORS[word].k; $('pStWord').style.color = ST_COLORS[color].c;
+  const order = T.n >= 15 ? [0, 1, 2, 3].sort(() => Math.random() - 0.5) : [0, 1, 2, 3];   // 15개부터 버튼 위치 섞기
+  let labelColors = null;
+  if (T.n >= 5) {   // 5개부터 버튼 글자색도 헷갈리게
+    labelColors = order.map(ci => { let c = Math.floor(Math.random() * 4); if (c === ci) c = (c + 1) % 4; return ST_COLORS[c].c; });
+  }
+  stButtons(true, order, labelColors);
+  stCnt();
+}
+function stCnt() { const T = P.st; $('pStCnt').innerHTML = '✅ <b>' + T.n + '</b>개' + (T.combo >= 3 ? ' · 🔥' + T.combo + '콤보' : ''); }
+function stAnswer(i) {
+  const T = P.st; if (!T || !T.active || !T.item) return;
+  const t = now(); if (t < T.lock) return;
+  const card = $('pStCard');
+  card.classList.remove('ok', 'bad'); void card.offsetWidth;
+  if (i === T.item.ans) {
+    T.n++; T.combo++; card.classList.add('ok');
+    if (P.sound) beep(T.combo >= 5 ? 1320 : 990, 0.05, 0.15);
+    stNext();
+  } else {
+    T.w++; T.combo = 0; T.lock = t + 700; card.classList.add('bad');
+    if (navigator.vibrate) navigator.vibrate(120);
+    if (P.sound) beep(220, 0.12, 0.2);
+    stCnt();
+  }
+}
+function pStStop() {
+  const T = P.st; if (!T) return;
+  T.active = false; stButtons(false);
+  $('pStWord').textContent = '끝!'; $('pStWord').style.color = 'var(--red)';
+  $('pStMode').className = 'chip'; $('pStMode').textContent = '⏱ 시간 종료';
+  $('pStMsg').textContent = '정답 ' + T.n + '개 · 실수 ' + T.w + '개 · 집계 중…';
+  if (!T.queued) {
+    T.queued = true;
+    const snap = { k: 'st', r: T.r, n: T.n, w: T.w };
+    setTimeout(() => send(snap), rand(0, 4000));
+  }
 }
 
 /* ---- D: OX 서바이벌 ---- */
