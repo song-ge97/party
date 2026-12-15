@@ -79,7 +79,7 @@ const CONFIG = {
   .chips{margin-top:1.6vh;flex:1;overflow:hidden;display:flex;flex-wrap:wrap;align-content:flex-start;gap:.8vh .6vw}
   .chip{font-size:1.9vh;padding:.6vh 1vw;border:1px solid var(--line);border-radius:999px;background:#fff;animation:pop .35s ease}
   @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
-  .games{display:grid;grid-template-columns:repeat(5,1fr);gap:1.4vw;padding-top:1.6vh}
+  .games{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vw;padding-top:1.6vh}
   .gcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:1.6vh 1.2vw;display:flex;flex-direction:column;gap:.8vh}
   .gcard .gname{font-size:2.3vh;font-weight:800}
   .gcard .gname small{color:var(--blue);font-size:1.7vh;margin-right:6px}
@@ -150,26 +150,6 @@ const CONFIG = {
   .choice.correct{border-color:var(--blue);box-shadow:0 0 0 3px var(--sky)}
   .choice.dim{opacity:.35}
 
-  /* OX 서바이벌 */
-  .ox-wrap{flex:1;display:flex;flex-direction:column;min-height:0;padding-top:2vh}
-  .ox-main{flex:1;display:flex;gap:3vw;min-height:0}
-  .ox-left{flex:1;display:flex;flex-direction:column;min-width:0}
-  .oxmarks{flex:1;display:flex;justify-content:center;align-items:center;gap:8vw}
-  .oxm{width:30vh;height:30vh;border-radius:50%;border:1.6vh solid var(--c);background:#fff;color:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:all .4s}
-  .oxm span{font-family:'Jua',sans-serif;font-size:17vh;line-height:1}
-  .oxm b{font-family:'Jua',sans-serif;font-weight:400;font-size:3vh;min-height:3.4vh;color:var(--cocoa)}
-  .oxm.o{--c:var(--red)} .oxm.x{--c:var(--green)}
-  .oxm.correct{transform:scale(1.1);background:var(--sky)}
-  .oxm.dim{opacity:.25;transform:scale(.9)}
-  .ox-exp{min-height:6vh;font-size:2.6vh;text-align:center;padding:1.2vh 2vw;border-radius:999px;background:#fff;visibility:hidden}
-  .ox-exp.show{visibility:visible}
-  .ox-side{width:26vw;display:flex;flex-direction:column;align-items:center;gap:1vh;padding-top:2vh}
-  .remain{font-family:'Jua',sans-serif;color:var(--red);font-size:18vh;line-height:1}
-  .remain small{font-size:4vh;color:var(--gray);margin-left:.6vw}
-  .remain.drop{animation:dropnum .6s ease}
-  @keyframes dropnum{0%{transform:scale(1.25)}100%{transform:scale(1)}}
-  .chips.small{justify-content:center}
-  .chips.small .chip{font-size:2vh}
   /* 컬러 스트룹 */
   .st-demo{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh}
   .st-word{font-family:'Jua',sans-serif;font-size:22vh;line-height:1;background:#fff;border-radius:40px;padding:4vh 6vw;box-shadow:0 6px 0 #F0E2CF}
@@ -253,6 +233,8 @@ const CONFIG = {
   .tree .big{font-size:64px;line-height:1;animation:twinkle 2s ease-in-out infinite}
   @keyframes twinkle{50%{transform:scale(1.06) rotate(-3deg)}}
 
+  #p-tap,#p-beat,#p-st{touch-action:none}
+  #p-tap .p-main,#p-beat .p-main,#p-st .p-main{-webkit-user-select:none;user-select:none}
   .tapbtn{position:relative;width:min(76vw,50vh);height:min(76vw,50vh);border-radius:50%;border:12px solid var(--red);background:#fff;box-shadow:0 8px 0 #F0E2CF;
           color:var(--cocoa);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;transition:transform .05s}
   .tapbtn.team1{border-color:var(--green)}
@@ -301,14 +283,6 @@ const CONFIG = {
   .verdict.ok{color:var(--red)} .verdict.no{color:var(--gray)}
   .goldpill{font-family:'Jua',sans-serif;font-size:34px;background:var(--gold);color:#fff;border-radius:999px;padding:8px 30px;box-shadow:0 4px 0 #B8862E}
   .goldpill:empty{display:none}
-  .oxbtns{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
-  .oxbtn{aspect-ratio:1/1;border-radius:32px;border:10px solid var(--c);background:#fff;color:var(--c);font-family:'Jua',sans-serif;font-size:84px;box-shadow:0 6px 0 #F0E2CF;touch-action:manipulation;transition:transform .08s}
-  .oxbtn.o{--c:var(--red)} .oxbtn.x{--c:var(--green)}
-  .oxbtn:active{transform:scale(.95)}
-  .oxbtn.sel{background:var(--sky)}
-  .oxbtn.dim{opacity:.3}
-  .oxbtn:disabled{color:var(--c)}
-  #pOxaSub{white-space:pre-line}
   .stcard{display:flex;align-items:center;justify-content:center;height:150px;transition:transform .1s}
   .stcard .w{font-family:'Jua',sans-serif;font-size:76px;line-height:1}
   .stcard.ok{animation:okpop .25s ease}
@@ -381,16 +355,7 @@ const CONFIG = {
             <button class="btn primary" id="startQuiz">게임 시작</button>
           </div>
           <div class="gcard">
-            <div class="gname"><small>D</small>OX 서바이벌</div>
-            <div class="gdesc" id="oxDesc">틀리면 탈락! 끝까지 살아남는 최후의 1인은?</div>
-            <div class="opts">
-              <select id="optOxSec"><option value="7">7초</option><option value="10" selected>10초</option><option value="15">15초</option></select>
-              <button class="btn" id="editOx">문제 편집</button>
-            </div>
-            <button class="btn primary" id="startOx">게임 시작</button>
-          </div>
-          <div class="gcard">
-            <div class="gname"><small>E</small>컬러 스트룹</div>
+            <div class="gname"><small>D</small>컬러 스트룹</div>
             <div class="gdesc">'파랑'이 노란색이면 정답은 노랑! 제한 시간 동안 최대한 많이.</div>
             <div class="opts">
               <select id="optStSec"><option value="20">20초</option><option value="30" selected>30초</option><option value="45">45초</option></select>
@@ -429,29 +394,6 @@ const CONFIG = {
           <div class="qtext" id="qText"></div>
           <div class="tbar"><i id="qBar"></i></div>
           <div class="choices" id="qChoices"></div>
-        </div>
-      </section>
-
-      <section class="screen" id="h-ox">
-        <div class="ox-wrap">
-          <div class="qhead"><span class="qn" id="oxNo"></span><span class="resp" id="oxResp"></span></div>
-          <div class="ox-main">
-            <div class="ox-left">
-              <div class="qtext" id="oxText"></div>
-              <div class="tbar"><i id="oxBar"></i></div>
-              <div class="oxmarks">
-                <div class="oxm o" id="oxO"><span>O</span><b id="oxOc"></b></div>
-                <div class="oxm x" id="oxX"><span>X</span><b id="oxXc"></b></div>
-              </div>
-              <div class="ox-exp" id="oxExp"></div>
-            </div>
-            <div class="ox-side">
-              <div class="caption">남은 인원</div>
-              <div class="remain" id="oxLeftBox"><span id="oxLeft">0</span><small>명</small></div>
-              <div class="winner-line" id="oxOutMsg" style="text-align:center"></div>
-              <div class="chips small" id="oxSurv"></div>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -583,26 +525,6 @@ const CONFIG = {
         </div>
       </section>
 
-      <section class="screen" id="p-ox">
-        <div class="p-main top">
-          <div class="chip" id="pOxNo"></div>
-          <div class="card qcard"><span class="hat">⛄</span><div class="q2" id="pOxText"></div></div>
-          <div class="pq-bar"><i id="pOxBar"></i></div>
-          <div class="live"><span class="sec" id="pOxSec"></span><span class="cnt" id="pOxCnt"></span></div>
-          <div class="oxbtns"><button class="oxbtn o" data-c="0">O</button><button class="oxbtn x" data-c="1">X</button></div>
-          <div class="p-sub" id="pOxMsg"></div>
-        </div>
-      </section>
-
-      <section class="screen" id="p-oxa">
-        <div class="p-main">
-          <div class="bigemo" id="pOxaEmo"></div>
-          <div class="verdict" id="pOxaV"></div>
-          <div class="p-sub" id="pOxaSub"></div>
-          <div class="chip" id="pOxaLeft"></div>
-        </div>
-      </section>
-
       <section class="screen" id="p-st">
         <div class="p-main top">
           <div class="chip" id="pStMode">🎨 글자의 '색깔'을 골라요</div>
@@ -731,35 +653,6 @@ const DEFAULT_QUIZ = `3 | GCS(글래스고 혼수 척도)의 최저 점수는? |
 4 | 건강한 성인의 정상 산소포화도(SpO₂)로 가장 알맞은 것은? | 70~79% | 80~84% | 85~89% | 95~100%
 2 | 펭귄이 주로 사는 곳은? | 북극 | 남반구 | 사막 | 히말라야`;
 
-const DEFAULT_OX = `O | 성인의 정상 두개내압(ICP)은 대략 5~15 mmHg이다 | 성인 정상 ICP는 약 5~15 mmHg
-X | GCS(글래스고 혼수 척도)의 최저 점수는 0점이다 | 최저 3점, 최고 15점
-O | 세브란스병원의 뿌리는 1885년 문을 연 광혜원(제중원)이다 | 우리나라 최초의 서양식 병원
-X | 펭귄은 북극에 산다 | 펭귄은 남극 등 남반구에 살아요
-O | 문어의 심장은 3개다 | 아가미 심장 2개 + 몸 전체로 피를 보내는 심장 1개
-X | 바나나는 나무에서 열린다 | 바나나는 키 큰 '풀'에서 열려요
-O | WHO 손 위생 5가지 시점에는 '환자 접촉 전'이 포함된다 | 접촉 전·무균 처치 전·체액 노출 후·접촉 후·환자 주변 접촉 후
-X | 사람 몸에서 가장 긴 뼈는 정강이뼈다 | 가장 긴 뼈는 넙다리뼈(대퇴골)
-O | 북극곰의 피부는 검은색이다 | 털은 투명해서 하얗게 보이고, 피부는 검은색이에요
-O | 성인의 뼈는 206개다 | 아기 때는 더 많고 자라면서 합쳐져요
-X | 금붕어의 기억력은 3초밖에 안 된다 | 실험에서 몇 달 동안 기억한다는 결과가 있어요
-O | 눈 결정은 기본적으로 육각형 모양이다 | 물 분자가 얼면서 육각형 구조를 만들어요
-O | 2026년 12월 31일은 목요일이다 | 올해 마지막 날은 목요일!
-X | 크리스마스 트리 장식 문화는 미국에서 시작됐다 | 독일에서 시작된 풍습으로 알려져 있어요
-X | 번개는 같은 곳에 두 번 떨어지지 않는다 | 높은 건물은 1년에 여러 번 맞기도 해요`;
-
-function parseOX(text) {
-  const out = [];
-  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
-  lines.forEach((line, i) => {
-    const p = line.split('|').map(x => x.trim());
-    const a = (p[0] || '').toUpperCase();
-    if ((a !== 'O' && a !== 'X') || !p[1]) throw new Error((i + 1) + '번째 줄 형식을 확인해 주세요: O 또는 X | 문제 | 해설');
-    out.push({ a, q: p[1], e: p.slice(2).join(' | ') });
-  });
-  if (!out.length) throw new Error('문제를 한 개 이상 적어 주세요.');
-  return out;
-}
-
 function parseQuiz(text) {
   const out = [];
   const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
@@ -818,8 +711,6 @@ function hostInit() {
 
   H.quizText = S.get('pg_quiz', DEFAULT_QUIZ);
   try { H.quiz = parseQuiz(H.quizText); } catch (e) { H.quizText = DEFAULT_QUIZ; H.quiz = parseQuiz(DEFAULT_QUIZ); }
-  H.oxText = S.get('pg_ox', DEFAULT_OX);
-  try { H.ox = parseOX(H.oxText); } catch (e) { H.oxText = DEFAULT_OX; H.ox = parseOX(DEFAULT_OX); }
 
   bindHostUI();
   connectInbox();
@@ -864,7 +755,6 @@ function renderLobby() {
   });
   [...box.children].forEach(c => { if (!H.players[c.dataset.id]) c.remove(); });
   $('quizDesc').textContent = '4지선다 ' + H.quiz.length + '문제. 빨리 맞힐수록 점수가 높아요.';
-  $('oxDesc').textContent = 'OX ' + H.ox.length + '문제. 틀리면 탈락! 최후의 1인은?';
 }
 
 function setCtrl(left, right) {
@@ -889,7 +779,6 @@ function bindHostUI() {
   $('startTap').onclick = () => { audioInit(); startTap(); };
   $('startBeat').onclick = () => { audioInit(); startBeat(); };
   $('startQuiz').onclick = () => { audioInit(); startQuiz(); };
-  $('startOx').onclick = () => { audioInit(); startOX(); };
   $('startSt').onclick = () => { audioInit(); startStroop(); };
   const openEdit = kind => {
     H.editKind = kind;
@@ -898,14 +787,12 @@ function bindHostUI() {
     $('quizInput').value = kind === 'ox' ? H.oxText : H.quizText; $('quizErr').textContent = ''; $('quizModal').classList.add('on');
   };
   $('editQuiz').onclick = () => openEdit('quiz');
-  $('editOx').onclick = () => openEdit('ox');
   $('quizClose').onclick = () => $('quizModal').classList.remove('on');
-  $('quizReset').onclick = () => { $('quizInput').value = H.editKind === 'ox' ? DEFAULT_OX : DEFAULT_QUIZ; };
+  $('quizReset').onclick = () => { $('quizInput').value = DEFAULT_QUIZ; };
   $('quizSave').onclick = () => {
     try {
       const t = $('quizInput').value;
-      if (H.editKind === 'ox') { H.ox = parseOX(t); H.oxText = t; S.set('pg_ox', t); }
-      else { H.quiz = parseQuiz(t); H.quizText = t; S.set('pg_quiz', t); }
+      H.quiz = parseQuiz(t); H.quizText = t; S.set('pg_quiz', t);
       $('quizModal').classList.remove('on'); renderLobby();
     } catch (e) { $('quizErr').textContent = e.message; }
   };
@@ -944,12 +831,6 @@ function hMsg(m) {
         ensurePlayer(m.id);
         const n = Math.max(0, Math.min(Number(m.n) || 0, g.sec * 4));
         if (n >= (g.counts[m.id] || 0)) { g.counts[m.id] = n; g.wrong[m.id] = Math.max(0, Number(m.w) || 0); }
-      }
-      break;
-    case 'ox':
-      if (g && g.type === 'ox' && m.r === g.r && m.qi === g.qi && g.open && g.alive.has(m.id) && g.ans[m.id] == null) {
-        const c = Number(m.c);
-        if (c === 0 || c === 1) { g.ans[m.id] = c; updateOxResp(); }
       }
       break;
     case 'ans':
@@ -1221,7 +1102,7 @@ function finalizeQuiz() {
   finishRound('스피드 퀴즈', headline, '퀴즈 TOP 5', g.pts, top);
 }
 
-/* ---------------- 게임 E: 컬러 스트룹 ---------------- */
+/* ---------------- 게임 D: 컬러 스트룹 ---------------- */
 function startStroop() {
   hClear();
   if (!Object.keys(H.players).length) { alert('입장한 참가자가 없어요.'); return; }
@@ -1282,122 +1163,6 @@ function demoStroop(g) {
     const el = (now() - t0) / 1000;
     H.demo.forEach(id => hMsg({ k: 'st', id, r: g.r, n: Math.floor(el * rate[id]), w: Math.floor(el / 6) }));
   }, 900);
-}
-
-/* ---------------- 게임 D: OX 서바이벌 ---------------- */
-function startOX() {
-  hClear();
-  const ids = Object.keys(H.players);
-  if (!ids.length) { alert('입장한 참가자가 없어요.'); return; }
-  H.round++;
-  H.g = { type: 'ox', r: H.round, sec: +$('optOxSec').value, qi: -1, alive: new Set(ids), start: ids.length, surv: {}, ans: {}, lastOut: [], open: false, final: false };
-  ids.forEach(id => H.g.surv[id] = 0);
-  $('oxLeft').textContent = ids.length;
-  show('h', 'h-ox');
-  nextOX();
-}
-
-function nextOX() {
-  const g = H.g; hClear();
-  if (g.qi + 1 >= H.ox.length || g.alive.size <= 1) return finalizeOX();
-  g.qi++; g.ans = {}; g.open = true; g.lastOut = [];
-  const q = H.ox[g.qi];
-  hb({ ph: 'ox', r: g.r, qi: g.qi, n: H.ox.length, q: q.q, sec: g.sec, alive: [...g.alive] });
-  g.lastSentCnt = 0; startLiveCount('ox');
-  $('oxNo').textContent = 'Q' + (g.qi + 1) + ' / ' + H.ox.length;
-  $('oxText').textContent = q.q;
-  ['oxO', 'oxX'].forEach(id => $(id).className = 'oxm ' + (id === 'oxO' ? 'o' : 'x'));
-  $('oxOc').textContent = ''; $('oxXc').textContent = '';
-  $('oxExp').classList.remove('show'); $('oxExp').textContent = '';
-  $('oxOutMsg').textContent = '';
-  renderSurvivors();
-  updateOxResp();
-  const bar = $('oxBar'); bar.style.transition = 'none'; bar.style.width = '100%';
-  requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = `width ${g.sec}s linear`; bar.style.width = '0%'; }));
-  setCtrl([['중단하고 로비로', () => toLobby()]], [['정답 바로 공개', revealOX]]);
-  if (DEMO) demoOX(g, q);
-  ht(() => { $('oxResp').textContent = '마감 · 집계 중…'; }, g.sec * 1000);
-  ht(revealOX, g.sec * 1000 + 2500);
-}
-function updateOxResp() {
-  const g = H.g; if (!g || g.type !== 'ox' || !g.open) return;
-  $('oxResp').textContent = '응답 ' + Object.keys(g.ans).length + ' / ' + g.alive.size;
-}
-function renderSurvivors() {
-  const g = H.g;
-  const box = $('oxSurv');
-  if (g.alive.size <= 12) box.innerHTML = [...g.alive].map(id => `<span class="chip">${esc(H.players[id] ? H.players[id].n : '?')}</span>`).join('');
-  else box.innerHTML = '';
-}
-function setRemain(n) {
-  const el = $('oxLeft'), box = $('oxLeftBox');
-  const from = +el.textContent || 0, t0 = now();
-  const step = () => { const k = Math.min(1, (now() - t0) / 900); el.textContent = Math.round(from + (n - from) * k); if (k < 1) requestAnimationFrame(step); };
-  step();
-  box.classList.remove('drop'); void box.offsetWidth; box.classList.add('drop');
-}
-
-function revealOX() {
-  const g = H.g; if (!g || g.type !== 'ox' || !g.open) return;
-  hClear(); g.open = false;
-  const q = H.ox[g.qi], correct = q.a === 'O' ? 0 : 1;
-  const cnt = [0, 0];
-  let out = [];
-  g.alive.forEach(id => { const a = g.ans[id]; if (a === 0 || a === 1) cnt[a]++; if (a !== correct) out.push(id); });
-  let revived = false;
-  if (out.length && out.length === g.alive.size) { revived = true; out = []; }   // 전원 탈락이면 모두 살려줌
-  out.forEach(id => g.alive.delete(id));
-  g.alive.forEach(id => g.surv[id] = (g.surv[id] || 0) + 1);
-  g.lastOut = out;
-  hb({ ph: 'oxa', r: g.r, qi: g.qi, a: q.a, e: q.e, out, left: g.alive.size, revived });
-
-  $('oxBar').style.transition = 'none'; $('oxBar').style.width = '0%';
-  $(correct === 0 ? 'oxO' : 'oxX').classList.add('correct');
-  $(correct === 0 ? 'oxX' : 'oxO').classList.add('dim');
-  $('oxOc').textContent = cnt[0] + '명'; $('oxXc').textContent = cnt[1] + '명';
-  $('oxExp').textContent = '정답 ' + q.a + (q.e ? ' · ' + q.e : ''); $('oxExp').classList.add('show');
-  $('oxResp').textContent = '';
-  $('oxOutMsg').innerHTML = revived ? '모두 틀려서 <em>전원 부활!</em>' : out.length ? '☃️ ' + out.length + '명 탈락' : '🎄 탈락자 없음';
-  setRemain(g.alive.size);
-  renderSurvivors();
-  beep(revived || !out.length ? 1320 : 520, 0.2, 0.3);
-
-  const done = g.alive.size <= 1 || g.qi >= H.ox.length - 1;
-  const right = [];
-  if (out.length) right.push(['방금 탈락자 부활', reviveOX]);
-  right.push([done ? '최종 결과 보기' : '다음 문제', done ? finalizeOX : nextOX, 'primary']);
-  setCtrl([['중단하고 로비로', () => toLobby()]], right);
-}
-
-function reviveOX() {
-  const g = H.g; if (!g || !g.lastOut.length) return;
-  const ids = g.lastOut; g.lastOut = [];
-  ids.forEach(id => g.alive.add(id));
-  hb({ ph: 'oxr', r: g.r, ids, left: g.alive.size });
-  $('oxOutMsg').innerHTML = '✨ ' + ids.length + '명 <em>부활!</em>';
-  setRemain(g.alive.size); renderSurvivors();
-  beep(1568, 0.2, 0.3);
-  const done = g.qi >= H.ox.length - 1;
-  setCtrl([['중단하고 로비로', () => toLobby()]], [[done ? '최종 결과 보기' : '다음 문제', done ? finalizeOX : nextOX, 'primary']]);
-}
-
-function finalizeOX() {
-  const g = H.g; if (!g) return; g.final = true; hClear();
-  const winners = [...g.alive];
-  const gained = {};
-  for (const id in g.surv) { const pts = g.surv[id] * 10 + (g.alive.has(id) ? 100 : 0); if (pts > 0) gained[id] = pts; }
-  const nm = id => esc(H.players[id] ? H.players[id].n : '?');
-  const top = Object.keys(g.surv).sort((a, b) => (g.alive.has(b) - g.alive.has(a)) || (g.surv[b] - g.surv[a])).slice(0, 5)
-    .map(id => ({ id, label: g.alive.has(id) ? '🏆 생존' : g.surv[id] + '문제' }));
-  const headline = winners.length === 1 ? `최후의 1인 <em>${nm(winners[0])}</em>!` : winners.length ? `최후의 생존자 <em>${winners.length}명</em>!` : '생존자가 없어요';
-  finishRound('OX 서바이벌', headline, '생존 TOP 5', gained, top);
-}
-function demoOX(g, q) {
-  const qi = g.qi;
-  [...g.alive].filter(id => id.startsWith('demo')).forEach(id => {
-    const t = rand(1000, g.sec * 1000 - 300);
-    setTimeout(() => { if (H.g === g && g.qi === qi) hMsg({ k: 'ox', id, r: g.r, qi, c: Math.random() < 0.75 ? (q.a === 'O' ? 0 : 1) : (q.a === 'O' ? 1 : 0) }); }, t);
-  });
 }
 
 /* ---------------- 결과 / 리더보드 ---------------- */
@@ -1499,6 +1264,16 @@ function playerInit() {
   pMeta();
   show('p', 'p-join');
   bindTapBtn(); bindBeatBtn();
+  // 게임 화면에서는 두 손가락 확대·두 번 탭 확대를 막음 (버튼은 pointerdown으로 동작)
+  const inGame = () => ['p-tap', 'p-beat', 'p-st'].some(id => $(id).classList.contains('on'));
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => { if (inGame()) e.preventDefault(); }, { passive: false }));
+  document.addEventListener('dblclick', e => { if (inGame()) e.preventDefault(); }, { passive: false });
+  ['p-tap', 'p-beat', 'p-st'].forEach(id => {
+    const el = $(id);
+    el.addEventListener('touchstart', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+    el.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+    el.addEventListener('touchend', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); }, { passive: false });
+  });
 }
 
 function pJoin() {
@@ -1545,11 +1320,8 @@ function pState(p) {
     case 'quiz': pQuiz(p, recv); break;
     case 'qa': pQa(p); break;
     case 'res': pRes(p); break;
-    case 'ox': pOx(p, recv); break;
     case 'st': pStroop(p, recv); break;
     case 'stEnd': if (P.st && P.st.r === p.r) pStStop(); break;
-    case 'oxa': pOxa(p); break;
-    case 'oxr': pOxr(p); break;
   }
 }
 
@@ -1568,7 +1340,6 @@ function setCnt(elId, n, t) { $(elId).innerHTML = '👥 <b>' + n + '</b> / ' + t
 function pCount(c) {
   if (!c) return;
   if (P.quiz && P.quiz.r === c.r && P.quiz.qi === c.qi) setCnt('pQCnt', Math.max(c.n, P.quiz.ans != null ? 1 : 0), c.t);
-  if (P.ox && P.ox.r === c.r && P.ox.qi === c.qi) setCnt('pOxCnt', Math.max(c.n, P.ox.ans != null ? 1 : 0), c.t);
 }
 
 /* ---- A: 연타 ---- */
@@ -1707,7 +1478,7 @@ function pQa(p) {
   show('p', 'p-qa');
 }
 
-/* ---- E: 컬러 스트룹 ---- */
+/* ---- D: 컬러 스트룹 ---- */
 function pStroop(p, recv) {
   const T = P.st = { r: p.r, n: 0, w: 0, combo: 0, active: false, queued: false, lastSent: -1, item: null, lock: 0 };
   const startAt = recv + 3600, endAt = startAt + p.sec * 1000;
@@ -1792,58 +1563,6 @@ function pStStop() {
     T.queued = true;
     const snap = { k: 'st', r: T.r, n: T.n, w: T.w };
     setTimeout(() => send(snap), rand(0, 4000));
-  }
-}
-
-/* ---- D: OX 서바이벌 ---- */
-function pOx(p, recv) {
-  const alive = Array.isArray(p.alive) && p.alive.includes(P.id);
-  const O = P.ox = { r: p.r, qi: p.qi, ans: null, alive };
-  const deadline = recv + p.sec * 1000;
-  liveTimer('pOxSec', deadline);
-  setCnt('pOxCnt', 0, (p.alive || []).length);
-  $('pOxNo').textContent = (alive ? '🎄 생존 중 · ' : '☃️ 관전 중 · ') + 'Q' + (p.qi + 1) + ' / ' + p.n;
-  $('pOxText').textContent = p.q;
-  const btns = document.querySelectorAll('#p-ox .oxbtn');
-  btns.forEach(b => { b.className = 'oxbtn ' + (b.dataset.c === '0' ? 'o' : 'x'); b.disabled = !alive; });
-  $('pOxMsg').textContent = alive ? '틀리면 탈락! 신중하게 골라요' : '탈락했지만 마음속으로 맞혀 보세요';
-  btns.forEach(b => b.onpointerdown = e => {
-    e.preventDefault();
-    if (!O.alive || O.ans != null || now() > deadline) return;
-    O.ans = +b.dataset.c;
-    btns.forEach(x => { x.disabled = true; x.classList.add(x === b ? 'sel' : 'dim'); });
-    $('pOxMsg').textContent = '선택 완료! 두근두근…';
-    if (navigator.vibrate) navigator.vibrate(30);
-    const msg = { k: 'ox', r: O.r, qi: O.qi, c: O.ans };
-    setTimeout(() => send(msg), rand(0, 1200));
-  });
-  const bar = $('pOxBar'); bar.style.transition = 'none';
-  const left = Math.max(0, deadline - now());
-  bar.style.width = (left / (p.sec * 1000) * 100) + '%';
-  requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = `width ${left / 1000}s linear`; bar.style.width = '0%'; }));
-  pt(() => { if (O.alive && O.ans == null) { btns.forEach(x => { x.disabled = true; x.classList.add('dim'); }); $('pOxMsg').textContent = '시간 종료!'; } }, left);
-  show('p', 'p-ox');
-}
-function pOxa(p) {
-  const O = P.ox;
-  const was = O && O.r === p.r && O.qi === p.qi && O.alive;
-  const emo = $('pOxaEmo'), v = $('pOxaV');
-  if (!was) { emo.textContent = '☃️'; v.className = 'verdict no'; v.textContent = '관전 중'; }
-  else if (Array.isArray(p.out) && p.out.includes(P.id)) { emo.textContent = '☃️'; v.className = 'verdict no'; v.textContent = '탈락!'; if (navigator.vibrate) navigator.vibrate([80, 60, 80]); }
-  else { emo.textContent = p.revived ? '✨' : '🎄'; v.className = 'verdict ok'; v.textContent = p.revived ? '전원 부활!' : '생존!'; }
-  emo.style.animation = 'none'; void emo.offsetWidth; emo.style.animation = '';
-  $('pOxaSub').textContent = '정답은 ' + p.a + (p.e ? ' · ' + p.e : '') + (was && p.out && p.out.includes(P.id) ? '\n끝까지 응원해 주세요!' : '');
-  $('pOxaLeft').textContent = '남은 인원 ' + p.left + '명';
-  show('p', 'p-oxa');
-}
-function pOxr(p) {
-  $('pOxaLeft').textContent = '남은 인원 ' + p.left + '명';
-  if (Array.isArray(p.ids) && p.ids.includes(P.id)) {
-    const emo = $('pOxaEmo'); emo.textContent = '✨'; emo.style.animation = 'none'; void emo.offsetWidth; emo.style.animation = '';
-    $('pOxaV').className = 'verdict ok'; $('pOxaV').textContent = '부활!';
-    $('pOxaSub').textContent = '다음 문제부터 다시 도전해요';
-    if (navigator.vibrate) navigator.vibrate(120);
-    show('p', 'p-oxa');
   }
 }
 
