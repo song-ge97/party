@@ -171,9 +171,20 @@ const CONFIG = {
   .pod.p3 .blk{height:15vh;background:#C98E6B;box-shadow:inset 0 -6px 0 #A56F50}
   .pod.p1 .nm{font-size:4.2vh;color:var(--red)}
   .pod .crown{font-size:5vh;line-height:1;height:5vh}
-  .podium .pod{max-width:14vw}
+  .podium .pod{max-width:14vw;min-width:0}
+  .podium.crowd{gap:.8vw}
+  .podium.crowd .pod .ava{font-size:5vh}
+  .podium.crowd .pod .nm{font-size:2.4vh}
+  .podium.crowd .pod.p1 .nm{font-size:2.8vh}
+  .podium.crowd .pod .crown{font-size:3.6vh;height:3.6vh}
+  .podium.crowd .pod .blk{font-size:4.4vh}
   .duel-wrap{flex:1;display:flex;gap:3vw;align-items:center;min-height:0}
   .duel-cols{flex:1;display:flex;flex-direction:column;gap:3vh}
+  .duel-cols.many{gap:1.4vh}
+  .duel-cols.many .drow{padding:.8vh 2vw}
+  .duel-cols.many .dava{font-size:4vh}
+  .duel-cols.many .dn{font-size:4.4vh}
+  .duel-cols.many .dnm{font-size:2.8vh}
   .drow{display:flex;align-items:center;gap:1.4vw;background:#fff;border-radius:999px;padding:1.6vh 2vw;box-shadow:0 4px 0 #F0E2CF;transition:transform .3s}
   .drow.lead{transform:scale(1.03);box-shadow:0 0 0 4px var(--gold),0 4px 0 #F0E2CF}
   .dava{font-size:6vh;line-height:1}
@@ -1235,8 +1246,15 @@ function showBoard() {
   $('bdLine').innerHTML = played ? `현재 ${ranked.length}명 참가 · 1위는 누구일까요?` : '아직 점수가 없어요. 게임을 먼저 진행해 주세요';
 
   // 순위(rank)별로 묶기: 동점자는 같은 단에 나란히
+  // 시상대는 최대 6명. 공동 1위가 많으면 1위만 모두 세우고, 2·3위는 오른쪽 목록으로
   const tiers = { 1: [], 2: [], 3: [] };
-  ranked.forEach(x => { if (tiers[x.rank] && tiers[x.rank].length < 3) tiers[x.rank].push(x); });
+  const firstAll = ranked.filter(x => x.rank === 1);
+  tiers[1] = firstAll.slice(0, 6);
+  if (firstAll.length <= 3) {
+    let room = 5 - tiers[1].length;
+    ranked.forEach(x => { if ((x.rank === 2 || x.rank === 3) && room > 0 && tiers[x.rank].length < 2) { tiers[x.rank].push(x); room--; } });
+  }
+  $('bdPodium').classList.toggle('crowd', [...tiers[1], ...tiers[2], ...tiers[3]].length >= 5);
   const onPodium = new Set([...tiers[1], ...tiers[2], ...tiers[3]].map(x => x.id));
   const podHTML = x => `<div class="pod p${x.rank}" data-r="${x.rank}"><div class="crown">${x.rank === 1 ? '👑' : ''}</div><div class="ava">${avatarFor(x.id)}</div><div class="nm">${esc(x.n)}</div><div class="sc">${x.s}점</div><div class="blk">${x.rank}</div></div>`;
   $('bdPodium').innerHTML = [...tiers[2], ...tiers[1], ...tiers[3]].map(podHTML).join('');
@@ -1301,6 +1319,7 @@ function startDuel(kind, ids) {
   hb({ ph: kind, r: g.r, mode: 'solo', sec, np: ids.length, only: ids, duel: 1 });
   $('duelSub').textContent = kind === 'tap' ? '⚡ 연타 대결 · 10초 동안 누가 더 많이 누를까요?' : '🎨 스트룹 대결 · 15초 동안 누가 더 많이 맞힐까요?';
   $('duelCols').innerHTML = ids.map(id => `<div class="drow" id="dr-${id}"><span class="dava">${avatarFor(id)}</span><span class="dnm">${esc(H.players[id] ? H.players[id].n : '?')}</span><span class="dbar"><i id="db-${id}"></i></span><span class="dn" id="dn-${id}">0</span></div>`).join('');
+  $('duelCols').classList.toggle('many', ids.length > 4);
   $('duelTimer').innerHTML = sec + '<small>초</small>';
   show('h', 'h-duel');
   setCtrl([['중단하고 순위로', showBoard]], []);
