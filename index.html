@@ -586,7 +586,7 @@ const CONFIG = {
    공통
    ========================================================= */
 const params = new URLSearchParams(location.search);
-const ROLE = params.get('role') === 'host' ? 'host' : 'player';
+const ROLE = ['host', 'bots'].includes(params.get('role')) ? params.get('role') : 'player';
 const DEMO = Math.min(100, parseInt(params.get('demo') || '0', 10) || 0);
 const SB_URL = (CONFIG.SUPABASE_URL || '').trim().replace(/\/+$/, '');
 const SB_KEY = (CONFIG.SUPABASE_KEY || '').trim();
@@ -803,6 +803,7 @@ function toLobby(broadcast = true) {
     ['🏆 전체 순위 보기', showBoard, 'primary'],
     ['점수 초기화', () => { if (confirm('모든 참가자의 점수를 0으로 만들까요?')) { Object.values(H.players).forEach(p => p.s = 0); hSave(); hb({ ph: 'lobby', reset: 1 }); } }],
     ['참가자 목록 비우기', () => { if (confirm('참가자 목록을 비울까요? (참가자는 다시 입장해야 해요)')) { H.players = {}; hSave(); renderLobby(); hb({ ph: 'lobby', reset: 1, rejoin: 1 }); } }],
+    ['🤖 가상 참가자 창 열기', () => { const k = prompt('몇 명을 넣을까요? (최대 150)', '60'); if (k) window.open(location.pathname + '?role=bots&room=' + ROOM + '&n=' + parseInt(k, 10), '_blank', 'width=640,height=820'); }],
     ['새 방 만들기', () => { if (confirm('새 방 코드를 만들까요? QR 코드가 바뀌고 참가자는 다시 입장해야 해요.')) { ROOM = String(Math.floor(1000 + Math.random() * 9000)); H.players = {}; H.seq += 5; hSave(); history.replaceState(null, '', location.pathname + '?role=host&room=' + ROOM + (DEMO ? '&demo=' + DEMO : '')); connectInbox(); renderJoinInfo(); renderLobby(); } }],
   ], []);
 }
@@ -1660,8 +1661,102 @@ function pRes(p) {
   show('p', 'p-res');
 }
 
+/* =========================================================
+   BOTS: 실제 접속 테스트용 가상 참가자 (?role=bots&room=1234&n=60)
+   ========================================================= */
+function botsInit() {
+  document.body.classList.add('player');
+  const n = Math.max(1, Math.min(150, parseInt(params.get('n') || '60', 10) || 60));
+  const root = document.createElement('div');
+  root.style.cssText = 'position:fixed;inset:0;z-index:2;padding:24px;overflow:auto;font-family:Gowun Dodum,sans-serif;color:#4A2C22';
+  root.innerHTML = `<div class="p-title" style="font-size:34px">🤖 가상 참가자 테스트</div>
+    <div class="card" style="margin:14px 0;max-width:560px">
+      <div>방 코드 <b id="bRoom"></b> · 가상 참가자 <b>${n}</b>명</div>
+      <div style="margin-top:6px">연결됨 <b id="bOk" style="color:#2F6B4F">0</b> / ${n} · 오류 <b id="bErr" style="color:#B23A32">0</b></div>
+      <div style="margin-top:6px">보낸 메시지 <b id="bSent">0</b>개 · 실패 <b id="bFail" style="color:#B23A32">0</b>개</div>
+      <div style="margin-top:6px">현재 게임: <b id="bPhase">대기 중</b></div>
+    </div>
+    <div class="p-sub" style="max-width:560px">이 탭(창)을 <b>화면에 띄운 채로</b> 두세요. 다른 탭으로 가거나 창을 내리면 브라우저가 타이머를 늦춰서 가상 참가자가 느리게 움직여요.</div>
+    <div id="bLog" style="margin-top:14px;font-size:13px;line-height:1.7;color:#9A7F6B;max-width:560px"></div>`;
+  document.body.appendChild(root);
+  if (!NET) { $('bPhase').textContent = '설정(SUPABASE_URL/KEY)이 없어서 실행할 수 없어요'; return; }
+  if (!ROOM) {
+    ROOM = (prompt('진행자 화면의 방 코드 4자리를 입력해 주세요') || '').replace(/\D/g, '');
+    if (!ROOM) { $('bPhase').textContent = '방 코드가 없어요. 주소 끝에 ?role=bots&room=1234 형식으로 열어 주세요'; return; }
+    history.replaceState(null, '', location.pathname + '?role=bots&room=' + ROOM + '&n=' + n);
+  }
+  $('bRoom').textContent = ROOM;
+  const stat = { ok: 0, err: 0, sent: 0, fail: 0 };
+  const upd = () => { $('bOk').textContent = stat.ok; $('bErr').textContent = stat.err; $('bSent').textContent = stat.sent; $('bFail').textContent = stat.fail; };
+  const log = t => { const d = document.createElement('div'); d.textContent = new Date().toLocaleTimeString('ko-KR') + '  ' + t; $('bLog').prepend(d); while ($('bLog').children.length > 40) $('bLog').lastChild.remove(); };
+  const bsend = async (bot, msg) => { const ok = await rest(tI(), 'm', Object.assign({ id: bot.id }, msg)); ok ? stat.sent++ : stat.fail++; upd(); };
+  const names = ['루돌프', '눈사람', '산타', '트리', '선물', '종소리', '썰매', '양말', '쿠키', '별빛'];
+  const phaseName = { lobby: '대기 중', tap: '박 터뜨리기', tapEnd: '박 터뜨리기 집계', beat: '리듬 박자', quiz: '스피드 퀴즈', qa: '퀴즈 정답 공개', st: '컬러 스트룹', stEnd: '스트룹 집계', res: '라운드 결과', board: '전체 순위' };
+  let lastLogged = 0;
+
+  const bots = [];
+  for (let i = 0; i < n; i++) {
+    const bot = { id: 'bot' + i + '-' + Math.random().toString(36).slice(2, 7), nm: '🤖' + names[i % names.length] + (Math.floor(i / names.length) + 1), v: 0, timers: [], rate: rand(4, 9), skill: rand(0.8, 1.8), acc: rand(80, 500) };
+    bots.push(bot);
+    setTimeout(() => {
+      const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false, storageKey: 'bot-' + bot.id } });
+      let counted = false;
+      sb.channel(tS(), { config: { broadcast: { self: false } } })
+        .on('broadcast', { event: 's' }, ({ payload }) => botState(bot, payload))
+        .subscribe(st => {
+          if (st === 'SUBSCRIBED') { if (!counted) { counted = true; stat.ok++; upd(); } bsend(bot, { k: 'join', nm: bot.nm }); }
+          else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { stat.err++; upd(); }
+        });
+    }, i * 200);   // 0.2초 간격으로 차례로 입장
+  }
+  log(n + '명 입장 시작 (약 ' + Math.ceil(n * 0.2) + '초 소요)');
+
+  function botState(bot, p) {
+    if (!p || typeof p.v !== 'number' || p.v <= bot.v) return;
+    bot.v = p.v;
+    if (p.v > lastLogged) { lastLogged = p.v; $('bPhase').textContent = phaseName[p.ph] || p.ph; log('진행자 화면: ' + (phaseName[p.ph] || p.ph)); }
+    const recv = now() - (p.el || 0);
+    const T = (fn, ms) => bot.timers.push(setTimeout(fn, Math.max(0, ms)));
+    if (p.ph !== 'tapEnd' && p.ph !== 'stEnd') { bot.timers.forEach(clearTimeout); bot.timers = []; }
+    switch (p.ph) {
+      case 'lobby': if (p.rejoin) bsend(bot, { k: 'join', nm: bot.nm }); break;
+      case 'tap': case 'st': {
+        if (p.ph === 'tap' && p.teams && p.teams[bot.id] == null) break;
+        const k = p.ph === 'tap' ? 'tap' : 'st', perSec = k === 'tap' ? bot.rate : bot.skill;
+        const startAt = recv + 3600, endAt = startAt + p.sec * 1000;
+        bot.game = { k, r: p.r, startAt, endAt, perSec, np: p.np, queued: false };
+        const count = () => Math.floor(Math.max(0, Math.min(now(), endAt) - startAt) / 1000 * perSec);
+        const periodic = () => { if (now() > endAt - 2000) return; const c = count(); if (c > 0) bsend(bot, { k, r: p.r, n: c, w: k === 'st' ? Math.floor(c / 8) : undefined }); T(periodic, periodMs(p.np)); };
+        T(periodic, startAt - now() + rand(1500, 3500));
+        T(() => botFinal(bot), endAt - now());
+        break;
+      }
+      case 'tapEnd': case 'stEnd': if (bot.game && bot.game.r === p.r) { bot.game.endAt = Math.min(bot.game.endAt, now()); botFinal(bot); } break;
+      case 'beat': {
+        const iv = 60000 / p.bpm, target = recv + BEAT_LEAD + 7 * iv;
+        if (Math.random() < 0.92) {
+          const e = Math.round((Math.random() - 0.5) * 2 * bot.acc);
+          T(() => bsend(bot, { k: 'beat', r: p.r, e }), target + 1500 + rand(0, spreadMs(p.np)) - now());
+        }
+        break;
+      }
+      case 'quiz': {
+        const t = rand(1200, p.sec * 1000 - 300);
+        if (Math.random() < 0.95) T(() => bsend(bot, { k: 'ans', r: p.r, qi: p.qi, c: Math.floor(Math.random() * 4), t: Math.round(t) }), recv + t + rand(0, 1200) - now());
+        break;
+      }
+    }
+  }
+  function botFinal(bot) {
+    const g = bot.game; if (!g || g.queued) return;
+    g.queued = true;
+    const c = Math.floor(Math.max(0, Math.min(now(), g.endAt) - g.startAt) / 1000 * g.perSec);
+    setTimeout(() => bsend(bot, { k: g.k, r: g.r, n: c, w: g.k === 'st' ? Math.floor(c / 8) : undefined }), rand(0, spreadMs(g.np)));
+  }
+}
+
 /* ---------------- 시작 ---------------- */
-if (ROLE === 'host') hostInit(); else playerInit();
+if (ROLE === 'host') hostInit(); else if (ROLE === 'bots') botsInit(); else playerInit();
 </script>
 </body>
 </html>
