@@ -77,6 +77,7 @@ const CONFIG = {
   .countline .big{font-family:'Jua',sans-serif;font-weight:400;color:var(--red);font-size:9vh;color:var(--navy);line-height:1}
   .countline span:last-child{font-size:3vh;font-weight:700;color:var(--gray)}
   .chips{margin-top:1.6vh;flex:1;overflow:hidden;display:flex;flex-wrap:wrap;align-content:flex-start;gap:.8vh .6vw}
+  .chips.many .chip{font-size:1.4vh;padding:.35vh .6vw}
   .chip{font-size:1.9vh;padding:.6vh 1vw;border:1px solid var(--line);border-radius:999px;background:#fff;animation:pop .35s ease}
   @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
   .games{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vw;padding-top:1.6vh}
@@ -603,6 +604,9 @@ const S = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
 };
+// 인원이 많을수록 전송을 더 넓게 흩어서 무료 한도(초당 메시지 100개)를 넘지 않게 함
+const spreadMs = n => Math.max(4000, (n || 100) * 50);          // 최종 기록 전송을 흩는 시간 (150명 → 7.5초)
+const periodMs = n => rand(3000, 4500) * Math.max(1, (n || 100) / 60);   // 중간 기록 전송 간격
 const tS = () => 'pg-' + ROOM + '-s';   // 호스트 → 참가자 (상태)
 const tI = () => 'pg-' + ROOM + '-i';   // 참가자 → 호스트 (입력)
 const CH_COLORS = ['#B23A32', '#2F6B4F', '#D9A441', '#7A4A2A'];
@@ -774,6 +778,7 @@ function renderJoinInfo() {
 function renderLobby() {
   const ids = Object.keys(H.players);
   $('pCount').textContent = ids.length;
+  $('chips').classList.toggle('many', ids.length > 50);
   const box = $('chips');
   const have = new Set([...box.children].map(c => c.dataset.id));
   ids.forEach(id => {
@@ -900,7 +905,8 @@ function startTap() {
 
   H.round++;
   const g = H.g = { type: 'tap', r: H.round, mode, sec, teams, hp, counts: {}, disp: mode === 'team' ? [0, 0] : 0, ended: false, final: false, win: null, endsAt: 0 };
-  hb({ ph: 'tap', r: g.r, mode, sec, teams });
+  g.np = ids.length;
+  hb({ ph: 'tap', r: g.r, mode, sec, teams, np: g.np });
 
   $('tapTitle').textContent = mode === 'team' ? '박 터뜨리기 · 팀 대결' : '박 터뜨리기';
   $('tapSub').textContent = mode === 'team' ? '우리 팀 박을 먼저 터뜨리세요!' : '다 함께 연타해서 박을 터뜨리세요!';
@@ -993,7 +999,7 @@ function endTap(reason, winTeam) {
   hb({ ph: 'tapEnd', r: g.r });
   $('tapTimer').innerHTML = '집계 중<small>…</small>';
   setCtrl([['중단하고 로비로', () => toLobby()]], []);
-  ht(finalizeTap, 6500);  // 참가자 최종 기록이 분산 도착하는 시간
+  ht(finalizeTap, spreadMs(g.np) + 2500);  // 참가자 최종 기록이 분산 도착하는 시간
 }
 
 function finalizeTap() {
@@ -1023,7 +1029,8 @@ function startBeat() {
   const bpm = +$('optBpm').value, iv = 60000 / bpm;
   H.round++;
   const g = H.g = { type: 'beat', r: H.round, bpm, errs: {}, final: false };
-  hb({ ph: 'beat', r: g.r, bpm });
+  g.np = Object.keys(H.players).length;
+  hb({ ph: 'beat', r: g.r, bpm, np: g.np });
   const dots = $('beatDots');
   dots.innerHTML = Array.from({ length: 8 }, (_, k) => `<div class="bd ${k >= 4 && k < 7 ? 'mystery' : ''} ${k === 7 ? 'target' : ''}" id="bd${k}">${k < 4 ? k + 1 : k === 7 ? '★' : '?'}</div>`).join('');
   $('beatNum').textContent = '준비';
@@ -1043,7 +1050,7 @@ function startBeat() {
   const target = BEAT_LEAD + 7 * iv;
   ht(() => { $('beatNum').textContent = '집계 중'; $('beatNum').style.fontSize = '12vh'; }, target + 1500);
   if (DEMO) demoBeat(g, target);
-  ht(() => { $('beatNum').style.fontSize = ''; finalizeBeat(); }, target + 1500 + 5500);
+  ht(() => { $('beatNum').style.fontSize = ''; finalizeBeat(); }, target + 1500 + spreadMs(g.np) + 1500);
 }
 
 function finalizeBeat() {
@@ -1092,7 +1099,7 @@ function startLiveCount(kind) {
     const n = Object.keys(g.ans).length, t = kind === 'ox' ? g.alive.size : Object.keys(H.players).length;
     if (n !== g.lastSentCnt) { g.lastSentCnt = n; rest(tS(), 'c', { r: g.r, qi: g.qi, n, t }); }
   };
-  const iv = setInterval(tick, 2500); H.timers.push(iv);
+  const iv = setInterval(tick, Math.max(2500, Object.keys(H.players).length * 30)); H.timers.push(iv);   // 150명이면 4.5초마다
 }
 function updateResp() {
   const g = H.g; if (!g || g.type !== 'quiz' || !g.open) return;
@@ -1137,7 +1144,8 @@ function startStroop() {
   const sec = +$('optStSec').value;
   H.round++;
   const g = H.g = { type: 'st', r: H.round, sec, counts: {}, wrong: {}, ended: false, final: false, endsAt: 0 };
-  hb({ ph: 'st', r: g.r, sec });
+  g.np = Object.keys(H.players).length;
+  hb({ ph: 'st', r: g.r, sec, np: g.np });
   $('stTimer').innerHTML = sec + '<small>초</small>';
   $('stLive').innerHTML = '';
   show('h', 'h-st');
@@ -1169,7 +1177,7 @@ function endStroop() {
   hb({ ph: 'stEnd', r: g.r });
   $('stTimer').innerHTML = '집계 중<small>…</small>';
   setCtrl([['중단하고 로비로', () => toLobby()]], []);
-  ht(finalizeStroop, 6500);
+  ht(finalizeStroop, spreadMs(g.np) + 2500);
 }
 function finalizeStroop() {
   const g = H.g; if (!g) return; g.final = true;
@@ -1286,7 +1294,7 @@ function demoTap(g) {
   }, 700);
 }
 function demoBeat(g, target) {
-  H.demo.forEach(id => setTimeout(() => { if (H.g === g && Math.random() < 0.9) hMsg({ k: 'beat', id, r: g.r, e: Math.round((Math.random() - 0.5) * 2 * rand(20, 600)) }); }, target + 1500 + rand(0, 4000)));
+  H.demo.forEach(id => setTimeout(() => { if (H.g === g && Math.random() < 0.9) hMsg({ k: 'beat', id, r: g.r, e: Math.round((Math.random() - 0.5) * 2 * rand(20, 600)) }); }, target + 1500 + rand(0, spreadMs(g.np))));
 }
 function demoQuiz(g, q) {
   const qi = g.qi;
@@ -1428,7 +1436,7 @@ function bindTapBtn() {
 }
 function pTap(p, recv) {
   const team = p.teams ? p.teams[P.id] : null;
-  const T = P.tap = { r: p.r, n: 0, active: false, last: 0, queued: false, lastSent: -1 };
+  const T = P.tap = { r: p.r, n: 0, active: false, last: 0, queued: false, lastSent: -1, np: p.np };
   const btn = $('pTapBtn');
   btn.className = 'tapbtn' + (team === 1 ? ' team1' : ''); btn.disabled = true;
   $('pTapN').textContent = '0'; $('pTapL').textContent = '잠시 후 시작'; $('pTapMsg').textContent = '';
@@ -1450,7 +1458,7 @@ function pTap(p, recv) {
     const periodic = () => {   // 3~4.5초마다 한 번씩만 누적 횟수 전송 (DB 부하 감소)
       if (!T.active || now() > endAt - 2000) return;
       if (T.n !== T.lastSent) { T.lastSent = T.n; send({ k: 'tap', r: T.r, n: T.n }); }
-      pt(periodic, rand(3000, 4500));
+      pt(periodic, periodMs(T.np));
     };
     pt(periodic, rand(1500, 3500));
   }, Math.max(0, startAt - now()));
@@ -1463,7 +1471,7 @@ function pTapStop() {
   if (!T.queued) {   // 최종 기록은 0~4초 사이 무작위로 흩어서 전송
     T.queued = true;
     const snap = { r: T.r, n: T.n };
-    setTimeout(() => send(Object.assign({ k: 'tap' }, snap)), rand(0, 4000));
+    setTimeout(() => send(Object.assign({ k: 'tap' }, snap)), rand(0, spreadMs(T.np)));
   }
 }
 function pTapEnd(p) { if (P.tap && P.tap.r === p.r) pTapStop(); }
@@ -1478,7 +1486,7 @@ function bindBeatBtn() {
     B.done = true; B.open = false;
     btn.disabled = true; btn.classList.remove('ready'); btn.textContent = '기록 완료';
     $('pBeatMsg').textContent = '오차 ' + (err === 0 ? '0' : (err > 0 ? '+' : '−') + Math.abs(err)) + 'ms (' + (Math.abs(err) < 30 ? '완벽!' : err > 0 ? '조금 늦었어요' : '조금 빨랐어요') + ')';
-    const sendAt = Math.max(0, B.target + 1500 - now()) + rand(0, 4000);
+    const sendAt = Math.max(0, B.target + 1500 - now()) + rand(0, spreadMs(B.np));
     const r = B.r;
     setTimeout(() => send({ k: 'beat', r, e: err }), sendAt);
   });
@@ -1486,7 +1494,7 @@ function bindBeatBtn() {
 function pBeat(p, recv) {
   audioInit();
   const iv = 60000 / p.bpm, base = recv + BEAT_LEAD, target = base + 7 * iv;
-  const B = P.beat = { r: p.r, target, open: false, done: false };
+  const B = P.beat = { r: p.r, target, open: false, done: false, np: p.np };
   const btn = $('pBeatBtn'); btn.disabled = true; btn.className = 'beatbtn'; btn.textContent = '준비';
   $('pBeatMsg').textContent = '화면과 진동에 맞춰 마음속으로 박자를 세어 주세요';
   $('pBeatNum').textContent = '';
@@ -1551,7 +1559,7 @@ function pQa(p) {
 
 /* ---- D: 컬러 스트룹 ---- */
 function pStroop(p, recv) {
-  const T = P.st = { r: p.r, n: 0, w: 0, combo: 0, active: false, queued: false, lastSent: -1, item: null, lock: 0 };
+  const T = P.st = { r: p.r, n: 0, w: 0, combo: 0, active: false, queued: false, lastSent: -1, item: null, lock: 0, np: p.np };
   const startAt = recv + 3600, endAt = startAt + p.sec * 1000;
   $('pStMode').className = 'chip'; $('pStMode').textContent = "🎨 글자의 '색깔'을 골라요";
   $('pStWord').textContent = '준비'; $('pStWord').style.color = 'var(--cocoa)';
@@ -1576,7 +1584,7 @@ function pStroop(p, recv) {
     const periodic = () => {   // 3~4.5초마다 정답 수만 전송
       if (!T.active || now() > endAt - 2000) return;
       if (T.n !== T.lastSent) { T.lastSent = T.n; send({ k: 'st', r: T.r, n: T.n, w: T.w }); }
-      pt(periodic, rand(3000, 4500));
+      pt(periodic, periodMs(T.np));
     };
     pt(periodic, rand(1500, 3500));
   }, Math.max(0, startAt - now()));
@@ -1629,7 +1637,7 @@ function pStStop() {
   if (!T.queued) {
     T.queued = true;
     const snap = { k: 'st', r: T.r, n: T.n, w: T.w };
-    setTimeout(() => send(snap), rand(0, 4000));
+    setTimeout(() => send(snap), rand(0, spreadMs(T.np)));
   }
 }
 
