@@ -17,6 +17,7 @@
 const CONFIG = {
   SUPABASE_URL: 'https://xgjnflougsiqrznxghli.supabase.co',
   SUPABASE_KEY: 'sb_publishable_fvFX-1x65w4y0IyiuqyBfQ_3VGcQjSm',
+  GROUPS: 8,          // 조 개수 (입장 화면에 1조~8조 버튼)
   EVENT_NAME: '2026 중환자실 송년회',
 };
 </script>
@@ -80,7 +81,7 @@ const CONFIG = {
   .chips.many .chip{font-size:1.4vh;padding:.35vh .6vw}
   .chip{font-size:1.9vh;padding:.6vh 1vw;border:1px solid var(--line);border-radius:999px;background:#fff;animation:pop .35s ease}
   @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
-  .games{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vw;padding-top:1.6vh}
+  .games{display:grid;grid-template-columns:repeat(5,1fr);gap:1.4vw;padding-top:1.6vh}
   .gcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:1.6vh 1.2vw;display:flex;flex-direction:column;gap:.8vh}
   .gcard .gname{font-size:2.3vh;font-weight:800}
   .gcard .gname small{color:var(--blue);font-size:1.7vh;margin-right:6px}
@@ -196,6 +197,24 @@ const CONFIG = {
   .brest{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;column-gap:2.4vw;align-content:start;min-height:0;overflow:hidden}
   .brest .rrow{font-size:2.5vh}
   .bmore{grid-column:1/-1;font-size:2vh;color:var(--gray);padding-top:1vh}
+  /* 조별 트리 */
+  .grpline{display:flex;flex-wrap:wrap;gap:.6vw;margin-top:1.2vh}
+  .grpline span{font-family:'Jua',sans-serif;font-size:2vh;background:#E6F0E8;color:var(--green);border-radius:999px;padding:.4vh 1vw}
+  .grpline span.none{background:#F6EBDD;color:var(--gray)}
+  .tree-head{display:flex;justify-content:space-between;align-items:flex-end}
+  .trees{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(16vw,1fr));gap:1.4vw;padding-top:2vh;min-height:0;align-content:center}
+  .tcard{position:relative;background:#fff;border-radius:24px;box-shadow:0 4px 0 #F0E2CF;padding:1.4vh 1vw;display:flex;flex-direction:column;align-items:center;gap:.8vh;transition:transform .3s}
+  .tcard.done{box-shadow:0 0 0 4px var(--gold),0 4px 0 #F0E2CF;transform:translateY(-6px)}
+  .tname{font-family:'Jua',sans-serif;font-size:3.4vh;color:var(--red)}
+  .tname small{font-size:1.8vh;color:var(--gray)}
+  .tsvg{height:30vh}
+  .trees.many .tsvg{height:19vh}
+  .trees.many .tname{font-size:2.8vh}
+  .tcard .tbar{width:90%;height:1.2vh;background:#F1E4D2;border-radius:999px;overflow:hidden}
+  .tcard .tbar i{display:block;height:100%;width:0;background:var(--green);border-radius:999px;transition:width .3s ease}
+  .tinfo{font-family:'Jua',sans-serif;font-size:2vh;color:var(--cocoa)}
+  .tbadge{position:absolute;top:-1.6vh;left:50%;transform:translateX(-50%);font-family:'Jua',sans-serif;font-size:2.2vh;background:var(--gold);color:#fff;border-radius:999px;padding:.3vh 1vw;white-space:nowrap}
+  .tbadge:empty{display:none}
   /* 결과 */
   .res-wrap{flex:1;display:flex;gap:4vw;min-height:0;padding-top:1vh}
   .res-col{display:flex;flex-direction:column;min-height:0;overflow:hidden}
@@ -324,6 +343,10 @@ const CONFIG = {
   .verdict.ok{color:var(--red)} .verdict.no{color:var(--gray)}
   .goldpill{font-family:'Jua',sans-serif;font-size:34px;background:var(--gold);color:#fff;border-radius:999px;padding:8px 30px;box-shadow:0 4px 0 #B8862E}
   .goldpill:empty{display:none}
+  .grp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  .grp button{height:44px;border-radius:999px;border:2px solid var(--line);background:var(--cream);font-family:'Jua',sans-serif;font-size:17px;color:var(--cocoa);touch-action:manipulation}
+  .grp button.sel{border-color:var(--green);background:#E6F0E8;color:var(--green)}
+  .grptag{display:inline-block;margin-left:6px;font-family:'Jua',sans-serif;font-size:15px;background:#E6F0E8;color:var(--green);border-radius:999px;padding:4px 10px;vertical-align:middle}
   .stcard{display:flex;align-items:center;justify-content:center;height:150px;transition:transform .1s}
   .stcard .w{font-family:'Jua',sans-serif;font-size:76px;line-height:1}
   .stcard.ok{animation:okpop .25s ease}
@@ -365,6 +388,7 @@ const CONFIG = {
           </div>
           <div class="lobby-main">
             <div class="countline"><span class="big" id="pCount">0</span><span>명 입장</span></div>
+            <div class="grpline" id="grpLine"></div>
             <div class="chips" id="chips"></div>
           </div>
         </div>
@@ -402,6 +426,14 @@ const CONFIG = {
               <select id="optStSec"><option value="20">20초</option><option value="30" selected>30초</option><option value="45">45초</option></select>
             </div>
             <button class="btn primary" id="startSt">게임 시작</button>
+          </div>
+          <div class="gcard">
+            <div class="gname"><small>E</small>조별 트리 완성</div>
+            <div class="gdesc">조원들이 함께 연타! 트리에 별을 먼저 밝히는 조가 이겨요.</div>
+            <div class="opts">
+              <select id="optTreeSec"><option value="15">15초</option><option value="20" selected>20초</option><option value="30">30초</option></select>
+            </div>
+            <button class="btn primary" id="startTree">게임 시작</button>
           </div>
         </div>
       </section>
@@ -472,6 +504,14 @@ const CONFIG = {
         </div>
       </section>
 
+      <section class="screen" id="h-tree">
+        <div class="tree-head">
+          <div><div class="h-title">🎄 조별 트리 완성하기</div><span class="h-sub">조원들이 함께 연타해서 별을 먼저 밝히는 조가 이겨요! (조원 평균으로 계산)</span></div>
+          <div class="timer-big" id="treeTimer"></div>
+        </div>
+        <div class="trees" id="trees"></div>
+      </section>
+
       <section class="screen" id="h-res">
         <div class="h-title" id="resTitle">라운드 결과</div>
         <div class="winner-line" id="resWinner"></div>
@@ -520,6 +560,8 @@ const CONFIG = {
             <div class="q">오늘의 닉네임은?</div>
             <input class="p-input hidden" id="pRoom" inputmode="numeric" maxlength="6" placeholder="방 코드 4자리">
             <input class="p-input" id="pName" maxlength="10" placeholder="닉네임 입력" autocomplete="off">
+            <div class="q" style="margin:16px 0 0;font-size:18px">우리 조는?</div>
+            <div class="grp" id="pGrp"></div>
           </div>
           <div class="p-sub" id="pJoinMsg"></div>
         </div>
@@ -530,7 +572,7 @@ const CONFIG = {
         <div class="p-main top">
           <div class="card prof">
             <div class="avatar" id="pAvatar">🦌</div>
-            <div><div class="lab">내 닉네임</div><div class="namepill" id="pWaitName"></div></div>
+            <div><div class="lab">내 닉네임 <button class="linkbtn" id="pChange">바꾸기</button></div><div class="namepill" id="pWaitName"></div><span class="grptag" id="pGrpTag"></span></div>
           </div>
           <div class="statgrid">
             <div class="card stat"><div class="lab">⭐ 점수</div><div class="val red" id="pWaitScore">0</div></div>
@@ -809,6 +851,9 @@ function renderJoinInfo() {
 function renderLobby() {
   const ids = Object.keys(H.players);
   $('pCount').textContent = ids.length;
+  const gc = {}; let none = 0;
+  ids.forEach(id => { const t = H.players[id].t; if (t > 0) gc[t] = (gc[t] || 0) + 1; else none++; });
+  $('grpLine').innerHTML = Object.keys(gc).sort((a, b) => a - b).map(k => `<span>${k}조 ${gc[k]}명</span>`).join('') + (none ? `<span class="none">조 미선택 ${none}명</span>` : '');
   $('chips').classList.toggle('many', ids.length > 50);
   const box = $('chips');
   const have = new Set([...box.children].map(c => c.dataset.id));
@@ -845,6 +890,7 @@ function bindHostUI() {
   $('startBeat').onclick = () => { audioInit(); startBeat(); };
   $('startQuiz').onclick = () => { audioInit(); startQuiz(); };
   $('startSt').onclick = () => { audioInit(); startStroop(); };
+  $('startTree').onclick = () => { audioInit(); startTree(); };
   const openEdit = kind => {
     H.editKind = kind;
     $('editTitle').textContent = kind === 'ox' ? 'OX 문제 편집' : '퀴즈 문제 편집';
@@ -872,13 +918,14 @@ function hMsg(m) {
   switch (m.k) {
     case 'join': {
       const p = H.players[m.id];
-      H.players[m.id] = { n: clean(m.nm), s: p ? p.s : 0 };
+      H.players[m.id] = { n: clean(m.nm), s: p ? p.s : 0, t: Math.max(0, Math.min(CONFIG.GROUPS || 8, parseInt(m.g, 10) || 0)) || (p ? p.t || 0 : 0) };
       hSave();
       if (H.cur.ph === 'lobby') renderLobby(); else maybeResync();
       break;
     }
     case 'tap':
-      if (g && g.type === 'tap' && m.r === g.r && !g.final) {
+      if (g && (g.type === 'tap' || g.type === 'tree') && m.r === g.r && !g.final) {
+        if (g.member && !g.member.has(m.id)) return;
         if (g.teams && g.teams[m.id] == null) return;
         if (g.only && !g.only.has(m.id)) return;
         ensurePlayer(m.id);
@@ -1170,6 +1217,109 @@ function finalizeQuiz() {
   finishRound('스피드 퀴즈', headline, '퀴즈 TOP 5', g.pts, top);
 }
 
+/* ---------------- 게임 E: 조별 트리 완성하기 ---------------- */
+const TREE_PER_SEC = 4;   // 1인당 초당 목표 연타 수 (높이면 더 어려워짐)
+const ORN = [[44, 40], [57, 42], [36, 60], [51, 62], [65, 59], [29, 86], [43, 90], [58, 88], [72, 84], [50, 76]];
+const ORN_COLORS = ['#B23A32', '#F2C230', '#5B8DEF', '#F2F2F2', '#D9A441'];
+function treeSVG(gid) {
+  return `<svg viewBox="0 0 100 122" class="tsvg" aria-hidden="true">
+    <polygon id="ts-${gid}" points="50,2 54,11 64,11 56,17 59,27 50,21 41,27 44,17 36,11 46,11" fill="#D8CFC2"/>
+    <polygon points="50,16 26,48 74,48" fill="#3F7A5A"/>
+    <polygon points="50,32 18,72 82,72" fill="#2F6B4F"/>
+    <polygon points="50,52 10,100 90,100" fill="#285C44"/>
+    <rect x="44" y="100" width="12" height="16" rx="2" fill="#8B5A3C"/>
+    ${ORN.map((o, k) => `<circle id="to-${gid}-${k}" cx="${o[0]}" cy="${o[1]}" r="4.2" fill="#5E7F66"/>`).join('')}
+  </svg>`;
+}
+function treeGroups() {
+  const groups = {};
+  for (const id in H.players) { const t = H.players[id].t; if (t > 0) (groups[t] = groups[t] || []).push(id); }
+  return groups;
+}
+function startTree() {
+  hClear();
+  const groups = treeGroups();
+  const gids = Object.keys(groups).map(Number).sort((a, b) => a - b);
+  if (!gids.length) { alert('조를 선택한 참가자가 없어요.'); return; }
+  const sec = +$('optTreeSec').value;
+  H.round++;
+  const member = new Set(); gids.forEach(k => groups[k].forEach(id => member.add(id)));
+  const g = H.g = { type: 'tree', r: H.round, sec, groups, gids, member, counts: {}, target: sec * TREE_PER_SEC, finished: [], ended: false, final: false, np: member.size, endsAt: 0 };
+  hb({ ph: 'tap', r: g.r, mode: 'tree', sec, np: g.np });
+  $('trees').innerHTML = gids.map(k => `<div class="tcard" id="tc-${k}"><div class="tbadge" id="tb-${k}"></div><div class="tname">${k}조 <small>${groups[k].length}명</small></div>${treeSVG(k)}<div class="tbar"><i id="tbar-${k}"></i></div><div class="tinfo" id="ti-${k}">0%</div></div>`).join('');
+  $('trees').className = 'trees' + (gids.length > 4 ? ' many' : '');
+  $('trees').style.gridTemplateColumns = 'repeat(' + (gids.length > 4 ? Math.ceil(gids.length / 2) : gids.length) + ', minmax(0, 1fr))';
+  $('treeTimer').innerHTML = sec + '<small>초</small>';
+  show('h', 'h-tree');
+  setCtrl([['중단하고 로비로', () => toLobby()]], [['지금 종료', () => endTree()]]);
+  countdown(() => {
+    g.endsAt = now() + sec * 1000;
+    ht(endTree, sec * 1000);
+    if (DEMO) demoTap(g);
+    const loop = () => {
+      if (H.g !== g || g.ended) return;
+      $('treeTimer').innerHTML = Math.max(0, Math.ceil((g.endsAt - now()) / 1000)) + '<small>초</small>';
+      treeRender(g, true);
+      if (g.finished.length === g.gids.length) return endTree();
+      ht(loop, 250);
+    };
+    loop();
+  });
+}
+function treeProgress(g, k) {
+  const ids = g.groups[k];
+  const sum = ids.reduce((a, id) => a + (g.counts[id] || 0), 0);
+  const avg = sum / ids.length;
+  return { avg, p: Math.min(1, avg / g.target) };
+}
+function treeRender(g, live) {
+  const medals = ['🥇', '🥈', '🥉'];
+  g.gids.forEach(k => {
+    const { avg, p } = treeProgress(g, k);
+    const lit = Math.floor(p * ORN.length);
+    for (let o = 0; o < ORN.length; o++) $('to-' + k + '-' + o).setAttribute('fill', o < lit ? ORN_COLORS[o % ORN_COLORS.length] : '#5E7F66');
+    $('tbar-' + k).style.width = (p * 100) + '%';
+    $('ti-' + k).textContent = Math.floor(p * 100) + '% · 평균 ' + Math.round(avg) + '회';
+    if (p >= 1) {
+      $('ts-' + k).setAttribute('fill', '#F2C230');
+      if (live && !g.finished.includes(k)) {
+        g.finished.push(k);
+        const pos = g.finished.length;
+        $('tb-' + k).textContent = (medals[pos - 1] || '🌟') + ' ' + pos + '등 완성!';
+        $('tc-' + k).classList.add('done');
+        beep(pos === 1 ? 1568 : 1175, 0.25, 0.35);
+        const card = $('tc-' + k), colors = ['#B23A32', '#2F6B4F', '#D9A441', '#E8C77A', '#7E9C80'];
+        for (let c = 0; c < 30; c++) {
+          const e = document.createElement('i'); e.className = 'conf';
+          const a = Math.random() * Math.PI * 2, d = rand(8, 20);
+          e.style.cssText = `top:30%;--x:${Math.cos(a) * d}vh;--y:${Math.sin(a) * d}vh;--r:${rand(-400, 400)}deg;background:${colors[c % colors.length]}`;
+          card.appendChild(e);
+        }
+      }
+    }
+  });
+}
+function endTree() {
+  const g = H.g; if (!g || g.type !== 'tree' || g.ended) return;
+  g.ended = true; hClear();
+  hb({ ph: 'tapEnd', r: g.r });
+  $('treeTimer').innerHTML = '집계 중<small>…</small>';
+  setCtrl([['중단하고 로비로', () => toLobby()]], []);
+  ht(finalizeTree, spreadMs(g.np) + 2500);
+}
+function finalizeTree() {
+  const g = H.g; if (!g) return; g.final = true;
+  treeRender(g, true);   // 늦게 도착한 기록으로 완성된 조 반영
+  const rest = g.gids.filter(k => !g.finished.includes(k)).sort((a, b) => treeProgress(g, b).p - treeProgress(g, a).p);
+  const order = [...g.finished, ...rest];
+  const pts = [60, 45, 30];
+  const gained = {};
+  order.forEach((k, i) => g.groups[k].forEach(id => { if ((g.counts[id] || 0) > 0) gained[id] = pts[i] || 15; }));
+  const top = order.slice(0, 5).map(k => ({ id: g.groups[k][0], name: k + '조', label: g.finished.includes(k) ? '🌟 완성' : Math.floor(treeProgress(g, k).p * 100) + '%' }));
+  const headline = `우리 조 트리 1등은 <em>${order[0]}조</em>! · 조원 전원 +60점`;
+  finishRound('🎄 조별 트리 완성하기', headline, '조별 순위', gained, top);
+}
+
 /* ---------------- 게임 D: 컬러 스트룹 ---------------- */
 function startStroop() {
   hClear();
@@ -1395,7 +1545,7 @@ function finishRound(gameName, headline, leftTitle, gained, top) {
   $('resWinner').innerHTML = headline;
   $('resLeftTitle').textContent = leftTitle;
   const nm = id => esc(H.players[id] ? H.players[id].n : '?');
-  $('resLeft').innerHTML = top.map((t, i) => `<div class="rrow ${i === 0 ? 'top' : ''}"><span class="rk">${i + 1}</span><span class="nm">${nm(t.id)}</span><span class="sc">${t.label}</span></div>`).join('') || '<div class="caption">기록 없음</div>';
+  $('resLeft').innerHTML = top.map((t, i) => `<div class="rrow ${i === 0 ? 'top' : ''}"><span class="rk">${i + 1}</span><span class="nm">${t.name ? esc(t.name) : nm(t.id)}</span><span class="sc">${t.label}</span></div>`).join('') || '<div class="caption">기록 없음</div>';
   const top10 = ranked.slice(0, 10);
   $('resRight').innerHTML = top10.map((x, i) => `<div class="rrow ${x.rank <= 3 ? 'top' : ''} ${i === 0 ? 'first' : ''}"><span class="rk">${x.rank}</span><span class="nm">${esc(x.n)}</span><span class="gain">${gained[x.id] ? '+' + gained[x.id] : ''}</span><span class="sc" data-to="${x.s}">0</span></div>`).join('');
   show('h', 'h-res');
@@ -1418,7 +1568,7 @@ const DEMO_NAMES = ['야간근무왕', '수액마스터', '라운딩요정', '�
 function demoAdd(n) {
   for (let i = 0; i < n; i++) {
     const id = 'demo' + i; H.demo.push(id);
-    setTimeout(() => hMsg({ k: 'join', id, nm: DEMO_NAMES[i % DEMO_NAMES.length] + (i >= DEMO_NAMES.length ? Math.floor(i / DEMO_NAMES.length) + 1 : '') }), 300 + i * 120);
+    setTimeout(() => hMsg({ k: 'join', id, g: (i % 6) + 1, nm: DEMO_NAMES[i % DEMO_NAMES.length] + (i >= DEMO_NAMES.length ? Math.floor(i / DEMO_NAMES.length) + 1 : '') }), 300 + i * 120);
   }
 }
 function demoTap(g) {
@@ -1444,7 +1594,7 @@ function demoQuiz(g, q) {
 /* =========================================================
    PLAYER
    ========================================================= */
-const P = { id: S.get('pg_id', null), name: S.get('pg_name', ''), v: 0, sb: null, ch: null, timers: [], sound: S.get('pg_sound', true), tap: null, beat: null, quiz: null, wake: null };
+const P = { id: S.get('pg_id', null), name: S.get('pg_name', ''), grp: S.get('pg_grp', 0), v: 0, sb: null, ch: null, timers: [], sound: S.get('pg_sound', true), tap: null, beat: null, quiz: null, wake: null };
 const pt = (fn, ms) => { const t = setTimeout(fn, ms); P.timers.push(t); return t; };
 function pClear() { P.timers.forEach(clearTimeout); P.timers = []; }
 const send = (msg) => rest(tI(), 'm', Object.assign({ id: P.id }, msg));
@@ -1452,7 +1602,7 @@ function pMeta(score, rank) {
   if (score != null) S.set('pg_score_' + ROOM, [score, rank]);
   const [s, r] = S.get('pg_score_' + ROOM, [0, null]);
   $('pMe').innerHTML = P.name ? `<b>${esc(P.name)}</b> · ${s}점` : '';
-  if (P.name && $('pWaitName')) { $('pWaitName').textContent = P.name; $('pAvatar').textContent = avatarFor(P.id); }
+  if (P.name && $('pWaitName')) { $('pWaitName').textContent = P.name; $('pAvatar').textContent = avatarFor(P.id); $('pGrpTag').textContent = P.grp ? P.grp + '조' : ''; }
   $('pWaitScore').textContent = s; $('pWaitRank').textContent = r ? r + '위' : '-';
 }
 
@@ -1466,6 +1616,12 @@ function playerInit() {
   if (!ROOM) $('pRoom').classList.remove('hidden');
   if (!NET) { $('pJoinMsg').textContent = SB_URL ? '연결 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.' : '아직 설정되지 않은 게임이에요. 진행자에게 문의해 주세요.'; $('pJoin').disabled = true; }
   $('pJoin').onclick = pJoin;
+  $('pGrp').innerHTML = Array.from({ length: CONFIG.GROUPS || 8 }, (_, k) => `<button data-g="${k + 1}" class="${P.grp === k + 1 ? 'sel' : ''}">${k + 1}조</button>`).join('');
+  $('pGrp').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    P.grp = +b.dataset.g; S.set('pg_grp', P.grp);
+    $('pGrp').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b));
+  }));
+  $('pChange').onclick = () => { $('pJoin').textContent = '변경 완료'; show('p', 'p-join'); };
   ['pName', 'pRoom'].forEach(id => $(id).addEventListener('blur', () => setTimeout(resetZoom, 100)));
   $('pName').addEventListener('keydown', e => { if (e.key === 'Enter') pJoin(); });
   $('pSound').onclick = () => { P.sound = !P.sound; S.set('pg_sound', P.sound); $('pSound').textContent = P.sound ? '소리 켜짐' : '소리 꺼짐'; };
@@ -1490,12 +1646,15 @@ function pJoin() {
   const name = $('pName').value.trim();
   if (!ROOM) { const r = $('pRoom').value.replace(/\D/g, ''); if (r.length < 4) { $('pJoinMsg').textContent = '방 코드를 입력해 주세요.'; return; } ROOM = r; history.replaceState(null, '', location.pathname + '?room=' + ROOM); }
   if (!name) { $('pJoinMsg').textContent = '닉네임을 입력해 주세요.'; return; }
+  if (!P.grp) { $('pJoinMsg').textContent = '우리 조를 선택해 주세요.'; return; }
   P.name = clean(name); S.set('pg_name', P.name);
   audioInit(); wakeLock();
   $('pWaitName').textContent = P.name;
   $('pAvatar').textContent = avatarFor(P.id);
+  $('pGrpTag').textContent = P.grp + '조';
   pMeta();
   show('p', 'p-wait');
+  if (P.ch) send({ k: 'join', nm: P.name, g: P.grp });
   pConnect();
 }
 
@@ -1508,7 +1667,7 @@ function pConnect() {
     .subscribe(st => {
       const txt = { SUBSCRIBED: '연결됨', CHANNEL_ERROR: '연결 오류 · 자동 재시도 중', TIMED_OUT: '연결 지연 · 자동 재시도 중', CLOSED: '연결 끊김' }[st] || '연결 중…';
       $('pConn').textContent = txt;
-      if (st === 'SUBSCRIBED') send({ k: 'join', nm: P.name });
+      if (st === 'SUBSCRIBED') send({ k: 'join', nm: P.name, g: P.grp });
     });
 }
 async function wakeLock() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible') P.wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
@@ -1522,7 +1681,7 @@ function pState(p) {
   switch (p.ph) {
     case 'lobby':
       if (p.reset) pMeta(0, null);
-      if (p.rejoin) send({ k: 'join', nm: P.name });
+      if (p.rejoin) send({ k: 'join', nm: P.name, g: P.grp });
       $('pWaitBand').textContent = '입장 완료 · 다음 게임 대기 중'; show('p', 'p-wait'); break;
     case 'tap': pTap(p, recv); break;
     case 'tapEnd': pTapEnd(p); break;
@@ -1573,6 +1732,7 @@ function bindTapBtn() {
 }
 function pTap(p, recv) {
   const team = p.teams ? p.teams[P.id] : null;
+  if (p.mode === 'tree' && !P.grp) { P.tap = null; $('pWaitBand').textContent = '🎄 조를 선택하지 않아 이번 게임은 관전해요'; show('p', 'p-wait'); return; }
   if (Array.isArray(p.only) && !p.only.includes(P.id)) { P.tap = null; $('pWaitBand').textContent = '⚔️ 동점자 결승전 관전 중 · 큰 화면을 봐 주세요!'; show('p', 'p-wait'); return; }
   const T = P.tap = { r: p.r, n: 0, active: false, last: 0, queued: false, lastSent: -1, np: p.np, duel: !!p.duel };
   const btn = $('pTapBtn');
@@ -1580,7 +1740,8 @@ function pTap(p, recv) {
   $('pTapN').textContent = '0'; $('pTapL').textContent = '잠시 후 시작'; $('pTapMsg').textContent = '';
   show('p', 'p-tap');
   if (p.teams && team == null) { $('pTapBand').textContent = '이번 라운드는 관전'; $('pTapMsg').textContent = '팀이 정해진 뒤 입장해서 다음 게임부터 참여할 수 있어요.'; P.tap = null; return; }
-  if (p.duel) $('pTapBand').textContent = '⚔️ 결승전! 최대한 빨리!'; else $('pTapBand').textContent = p.mode === 'team' ? (team === 0 ? '🎅 레드팀' : '🎄 그린팀') : '🎁 다 함께 박 터뜨리기';
+  document.querySelector('#pTapBtn .emo').textContent = p.mode === 'tree' ? '🎄' : '🎁';
+  if (p.mode === 'tree') $('pTapBand').textContent = '🎄 ' + P.grp + '조 트리를 완성해요!'; else if (p.duel) $('pTapBand').textContent = '⚔️ 결승전! 최대한 빨리!'; else $('pTapBand').textContent = p.mode === 'team' ? (team === 0 ? '🎅 레드팀' : '🎄 그린팀') : '🎁 다 함께 박 터뜨리기';
   const startAt = recv + 3600, endAt = startAt + p.sec * 1000;
   const cdEl = $('pTapCd');
   const cdTick = () => {
@@ -1794,7 +1955,7 @@ function pRes(p) {
   } else {
     $('pResGain').className = 'goldpill zero';
     $('pResGain').textContent = '다음 라운드부터 참여해요';
-    send({ k: 'join', nm: P.name });
+    send({ k: 'join', nm: P.name, g: P.grp });
   }
   show('p', 'p-res');
 }
@@ -1834,7 +1995,7 @@ function botsInit() {
 
   const bots = [];
   for (let i = 0; i < n; i++) {
-    const bot = { id: 'bot' + i + '-' + Math.random().toString(36).slice(2, 7), nm: '🤖' + names[i % names.length] + (Math.floor(i / names.length) + 1), v: 0, timers: [], rate: rand(4, 9), skill: rand(0.8, 1.8), acc: rand(80, 500) };
+    const bot = { id: 'bot' + i + '-' + Math.random().toString(36).slice(2, 7), nm: '🤖' + names[i % names.length] + (Math.floor(i / names.length) + 1), v: 0, g: (i % (CONFIG.GROUPS || 8)) + 1, timers: [], rate: rand(4, 9), skill: rand(0.8, 1.8), acc: rand(80, 500) };
     bots.push(bot);
     setTimeout(() => {
       const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false, storageKey: 'bot-' + bot.id } });
@@ -1842,7 +2003,7 @@ function botsInit() {
       sb.channel(tS(), { config: { broadcast: { self: false } } })
         .on('broadcast', { event: 's' }, ({ payload }) => botState(bot, payload))
         .subscribe(st => {
-          if (st === 'SUBSCRIBED') { if (!counted) { counted = true; stat.ok++; upd(); } bsend(bot, { k: 'join', nm: bot.nm }); }
+          if (st === 'SUBSCRIBED') { if (!counted) { counted = true; stat.ok++; upd(); } bsend(bot, { k: 'join', nm: bot.nm, g: bot.g }); }
           else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { stat.err++; upd(); }
         });
     }, i * 200);   // 0.2초 간격으로 차례로 입장
@@ -1857,7 +2018,7 @@ function botsInit() {
     const T = (fn, ms) => bot.timers.push(setTimeout(fn, Math.max(0, ms)));
     if (p.ph !== 'tapEnd' && p.ph !== 'stEnd') { bot.timers.forEach(clearTimeout); bot.timers = []; }
     switch (p.ph) {
-      case 'lobby': if (p.rejoin) bsend(bot, { k: 'join', nm: bot.nm }); break;
+      case 'lobby': if (p.rejoin) bsend(bot, { k: 'join', nm: bot.nm, g: bot.g }); break;
       case 'tap': case 'st': {
         if (p.ph === 'tap' && p.teams && p.teams[bot.id] == null) break;
         const k = p.ph === 'tap' ? 'tap' : 'st', perSec = k === 'tap' ? bot.rate : bot.skill;
