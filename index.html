@@ -235,6 +235,8 @@ const CONFIG = {
   .drover .wn{font-family:'Jua',sans-serif;font-size:14vh;color:var(--red);line-height:1.05;text-align:center}
   .drover .wn.multi{font-size:7vh;display:flex;flex-wrap:wrap;justify-content:center;gap:1.4vh 1.6vw;max-width:80vw}
   .drover .wn.multi span{background:#fff;border-radius:999px;padding:.8vh 2vw;box-shadow:0 4px 0 #F0E2CF}
+  .drover .wr{font-family:'Jua',sans-serif;font-size:4.4vh;color:var(--green);text-align:center;max-width:85vw}
+  .drgrp{font-family:'Jua',sans-serif;font-size:2.2vh;color:var(--green);margin-top:1.4vh;word-break:keep-all}
   .drover .wp{font-family:'Jua',sans-serif;font-size:4.4vh;background:var(--gold);color:#fff;border-radius:999px;padding:1vh 3vw;box-shadow:0 4px 0 #B8862E}
   .panel input.txt{width:100%;font-size:15px;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-bottom:10px}
   /* 결과 */
@@ -540,7 +542,7 @@ const CONFIG = {
         <div class="draw-wrap">
           <div class="drgrid" id="drGrid"></div>
           <div class="drside"><h3>🏆 당첨자</h3><div id="drWinners"></div></div>
-          <div class="drover hidden" id="drOverlay"><div class="big">🎉</div><div class="wn" id="drWinName"></div><div class="wp" id="drWinPrize"></div></div>
+          <div class="drover hidden" id="drOverlay"><div class="wr" id="drWinRound"></div><div class="big">🎉</div><div class="wn" id="drWinName"></div><div class="wp" id="drWinPrize"></div></div>
         </div>
       </section>
 
@@ -563,12 +565,13 @@ const CONFIG = {
 
   <div class="modal" id="drawModal">
     <div class="panel">
-      <h2>🎁 경품 추첨 명단</h2>
-      <p>한 줄에 한 명씩 이름을 적어 주세요. (쉼표로 구분해도 돼요) 이 컴퓨터 브라우저에 저장돼요.</p>
+      <h2>🎁 경품 추첨 설정</h2>
+      <p>저장하면 이 컴퓨터 브라우저에 기억돼요. 앞 회차 당첨자는 다음 회차 후보에서 자동으로 빠져요.</p>
       <input class="txt" id="drTitleIn" placeholder="추첨 제목 (예: 이브닝 근무자 경품 추첨)">
-      <input class="txt" id="drPrizeIn" placeholder="경품 이름 (예: 스타벅스 기프티콘) · 비워도 돼요">
-      <label style="display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:10px">한 번에 뽑을 인원 <input class="txt" id="drBatchIn" type="number" min="1" max="20" value="5" style="width:80px;margin:0">명</label>
-      <textarea id="drNamesIn" spellcheck="false" placeholder="홍길동&#10;김간호&#10;이수간"></textarea>
+      <div style="font-size:14px;font-weight:600;margin:4px 0 6px">추첨 회차 · 한 줄에 하나: <span style="color:var(--red)">제목 | 인원 | 경품(생략 가능)</span></div>
+      <textarea id="drRoundsIn" spellcheck="false" style="height:90px"></textarea>
+      <div style="font-size:14px;font-weight:600;margin:12px 0 6px">후보 명단 · 한 줄에 한 명 (쉼표로 구분해도 돼요)</div>
+      <textarea id="drNamesIn" spellcheck="false" style="height:220px" placeholder="홍길동&#10;김간호&#10;이수간"></textarea>
       <div class="err" id="drErr"></div>
       <div class="btns">
         <button class="btn" onclick="document.getElementById('drawModal').classList.remove('on')">닫기</button>
@@ -1267,73 +1270,81 @@ function finalizeQuiz() {
   finishRound('스피드 퀴즈', headline, '퀴즈 TOP 5', g.pts, top);
 }
 
-/* ---------------- 경품 추첨 (이브닝 근무자 등 명단 추첨) ---------------- */
-const DR = { names: [], won: [], title: '', prize: '', batch: 5, running: false };
+/* ---------------- 경품 추첨 (회차별: 제목 | 인원 | 경품) ---------------- */
+const DEFAULT_ROUNDS = `🍀 2027년 운세가 가장 좋을 것 같은 사람 | 1 |
+💼 2027년 일복이 가장 많을 것 같은 사람 | 1 |`;
+const DR = { names: [], won: [], title: '', roundsText: '', rounds: [], running: false };
+function parseRounds(text) {
+  return text.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const p = l.split('|').map(x => x.trim());
+    return { t: p[0] || '추첨', c: Math.max(1, Math.min(30, parseInt(p[1], 10) || 1)), p: p[2] || '' };
+  });
+}
 function drawLoad() {
   const d = S.get('pg_draw', null) || {};
   DR.names = Array.isArray(d.names) ? d.names : [];
-  DR.won = Array.isArray(d.won) ? d.won : [];
+  DR.won = (Array.isArray(d.won) ? d.won : []).map(w => typeof w === 'string' ? { n: w, r: -1 } : w).filter(w => w && w.n);
   DR.title = d.title || '이브닝 근무자 경품 추첨';
-  DR.prize = d.prize || '';
-  DR.batch = Math.max(1, Math.min(20, parseInt(d.batch, 10) || 5));
+  DR.roundsText = d.roundsText || DEFAULT_ROUNDS;
+  DR.rounds = parseRounds(DR.roundsText);
+  if (!DR.rounds.length) { DR.roundsText = DEFAULT_ROUNDS; DR.rounds = parseRounds(DEFAULT_ROUNDS); }
 }
-function drawSave() { S.set('pg_draw', { names: DR.names, won: DR.won, title: DR.title, prize: DR.prize, batch: DR.batch }); }
-function drawOnlyInit() {   // ?role=draw : 경품 추첨 화면만 단독으로 (인터넷 연결·방 코드 불필요)
-  document.body.classList.add('host');
-  $('hostRoot').classList.remove('hidden');
-  makeSnow(18);
-  $('hEv').textContent = CONFIG.EVENT_NAME;
-  $('hRoomMeta').textContent = '';
-  $('hDot').className = 'dot ok'; $('hConn').textContent = '경품 추첨';
-  $('drSave').onclick = drawSetupSave;
-  openDraw();
-}
+function drawSave() { S.set('pg_draw', { names: DR.names, won: DR.won, title: DR.title, roundsText: DR.roundsText }); }
+const isWon = n => DR.won.some(w => w.n === n);
+const roundWon = r => DR.won.filter(w => w.r === r).length;
 function openDraw() {
   hClear(); H.g = null; drawLoad();
   if (!DR.names.length) { drawSetup(); return; }
   renderDraw(); show('h', 'h-draw'); drawCtrl();
 }
 function drawSetup() {
-  $('drTitleIn').value = DR.title; $('drPrizeIn').value = DR.prize; $('drBatchIn').value = DR.batch;
+  $('drTitleIn').value = DR.title; $('drRoundsIn').value = DR.roundsText;
   $('drNamesIn').value = DR.names.join('\n'); $('drErr').textContent = '';
   $('drawModal').classList.add('on');
 }
 function drawSetupSave() {
-  const names = $('drNamesIn').value.split(/[\n,]+/).map(x => x.trim()).filter(Boolean);
-  const uniq = [...new Set(names)];
-  if (!uniq.length) { $('drErr').textContent = '이름을 한 명 이상 적어 주세요.'; return; }
-  DR.names = uniq; DR.won = DR.won.filter(n => uniq.includes(n));
+  const names = [...new Set($('drNamesIn').value.split(/[\n,]+/).map(x => x.trim()).filter(Boolean))];
+  if (!names.length) { $('drErr').textContent = '이름을 한 명 이상 적어 주세요.'; return; }
+  const rounds = parseRounds($('drRoundsIn').value);
+  if (!rounds.length) { $('drErr').textContent = '추첨 회차를 한 줄 이상 적어 주세요. 예) 🍀 운세상 | 1 | 경품'; return; }
+  DR.names = names; DR.won = DR.won.filter(w => names.includes(w.n));
   DR.title = $('drTitleIn').value.trim() || '경품 추첨';
-  DR.prize = $('drPrizeIn').value.trim();
-  DR.batch = Math.max(1, Math.min(20, parseInt($('drBatchIn').value, 10) || 1));
+  DR.roundsText = $('drRoundsIn').value.trim(); DR.rounds = rounds;
   drawSave();
   $('drawModal').classList.remove('on');
   renderDraw(); show('h', 'h-draw'); drawCtrl();
 }
+function drawSubText() {
+  return `총 ${DR.names.length}명 · 남은 후보 ${DR.names.length - DR.won.length}명 · ` + DR.rounds.map(r => r.t.replace(/\s+/g, ' ').slice(0, 18) + ' ' + r.c + '명').join(' / ');
+}
+function renderWinners() {
+  const groups = DR.rounds.map((r, i) => ({ t: r.t, list: DR.won.filter(w => w.r === i) })).filter(g => g.list.length);
+  const etc = DR.won.filter(w => !(w.r >= 0 && w.r < DR.rounds.length));
+  if (etc.length) groups.push({ t: '기타', list: etc });
+  $('drWinners').innerHTML = groups.length
+    ? groups.map(g => `<div class="drgrp">${esc(g.t)}</div>` + g.list.map((w, i) => `<div class="rrow show"><span class="rk">${i + 1}</span><span class="nm">${esc(w.n)}</span></div>`).join('')).join('')
+    : '<div class="caption">아직 당첨자가 없어요</div>';
+}
 function renderDraw() {
   $('drTitle').textContent = '🎁 ' + DR.title;
-  const left = DR.names.length - DR.won.length;
-  $('drSub').textContent = `총 ${DR.names.length}명 · 남은 후보 ${left}명` + (DR.prize ? ` · 경품: ${DR.prize}` : '');
+  $('drSub').textContent = drawSubText();
   const grid = $('drGrid');
   grid.className = 'drgrid' + (DR.names.length > 40 ? ' xs' : DR.names.length > 24 ? ' sm' : '');
   grid.innerHTML = DR.names.map((n, i) => {
-    const w = DR.won.includes(n);
+    const w = isWon(n);
     return `<div class="drcard ${w ? 'won' : ''}" id="drc-${i}"><span class="ge">${w ? '🏆' : '🎁'}</span><span class="dn">${esc(n)}</span></div>`;
   }).join('');
-  $('drWinners').innerHTML = DR.won.length
-    ? DR.won.map((n, i) => `<div class="rrow show"><span class="rk">${i + 1}</span><span class="nm">${esc(n)}</span></div>`).join('')
-    : '<div class="caption">아직 당첨자가 없어요</div>';
+  renderWinners();
   $('drOverlay').classList.add('hidden');
 }
 function drawCtrl() {
   const left = DR.names.length - DR.won.length;
-  const k = Math.min(DR.batch, left);
-  const right = [];
-  if (left > 0) {
-    right.push(['🎁 1명 추첨', () => runDraw(1), k > 1 ? '' : 'primary']);
-    if (k > 1) right.push([`🎁 ${k}명 한 번에 추첨`, () => runDraw(k), 'primary']);
-  } else right.push(['모두 당첨됐어요', () => {}]);
-  setCtrl([['명단·경품 수정', drawSetup], ['당첨 기록 초기화', () => { if (confirm('당첨 기록을 지우고 처음부터 다시 추첨할까요?')) { DR.won = []; drawSave(); renderDraw(); drawCtrl(); } }], ...(ROLE === 'draw' ? [] : [['로비로 돌아가기', () => toLobby()]])], right);
+  const right = DR.rounds.map((r, i) => {
+    const need = Math.min(r.c - roundWon(i), left);
+    const label = r.t.length > 16 ? r.t.slice(0, 16) + '…' : r.t;
+    return need > 0 ? [`${label} 추첨 (${need}명)`, () => runDraw(i), 'primary'] : [`✓ ${label}`, () => {}];
+  });
+  setCtrl([['명단·회차 수정', drawSetup], ['당첨 기록 초기화', () => { if (confirm('당첨 기록을 지우고 처음부터 다시 추첨할까요?')) { DR.won = []; drawSave(); renderDraw(); drawCtrl(); } }], ...(ROLE === 'draw' ? [] : [['로비로 돌아가기', () => toLobby()]])], right);
 }
 function drawConfetti(n) {
   const box = $('drOverlay'), colors = ['#B23A32', '#2F6B4F', '#D9A441', '#E8C77A', '#7E9C80'];
@@ -1344,15 +1355,19 @@ function drawConfetti(n) {
     box.appendChild(e);
   }
 }
-function runDraw(count) {
+function runDraw(ri) {
   if (DR.running) return;
-  count = Math.max(1, count || 1);
+  const R0 = DR.rounds[ri]; if (!R0) return;
+  const count = Math.min(R0.c - roundWon(ri), DR.names.length - DR.won.length);
+  if (count <= 0) return;
+  renderDraw();
   const batch = [];
   DR.running = true; audioInit();
   setCtrl([], []);
-  const fast = count > 1;   // 여러 명일 때는 한 명당 연출을 조금 짧게
+  $('drTitle').textContent = R0.t;   // 진행 중에는 회차 제목을 크게
+  const fast = count > 1;
   const one = () => {
-    const pool = DR.names.map((n, i) => i).filter(i => !DR.won.includes(DR.names[i]));
+    const pool = DR.names.map((n, i) => i).filter(i => !isWon(DR.names[i]));
     if (!pool.length || batch.length >= count) return finish();
     $('drOverlay').classList.add('hidden');
     const winner = pool[Math.floor(Math.random() * pool.length)];
@@ -1371,18 +1386,17 @@ function runDraw(count) {
     });
     ht(() => {
       const name = DR.names[winner];
-      DR.won.push(name); drawSave(); batch.push(name);
+      DR.won.push({ n: name, r: ri }); drawSave(); batch.push(name);
       $('drc-' + winner).classList.add('won');
       $('drc-' + winner).querySelector('.ge').textContent = '🏆';
-      $('drSub').textContent = `총 ${DR.names.length}명 · 남은 후보 ${DR.names.length - DR.won.length}명` + (DR.prize ? ` · 경품: ${DR.prize}` : '');
-      $('drWinners').innerHTML = DR.won.map((n, i) => `<div class="rrow show"><span class="rk">${i + 1}</span><span class="nm">${esc(n)}</span></div>`).join('');
-      const more = batch.length < count && DR.names.length > DR.won.length;
-      if (more) {   // 중간 당첨자는 잠깐 보여주고 다음 추첨으로
+      $('drSub').textContent = drawSubText();
+      renderWinners();
+      if (batch.length < count && DR.names.length > DR.won.length) {
+        $('drWinRound').textContent = R0.t;
         $('drWinName').className = 'wn'; $('drWinName').textContent = name;
         $('drWinPrize').textContent = batch.length + '번째 당첨!';
         $('drOverlay').classList.remove('hidden');
-        drawConfetti(30);
-        beep(1319, 0.2, 0.3);
+        drawConfetti(30); beep(1319, 0.2, 0.3);
         ht(one, 1800);
       } else finish();
     }, t + 600);
@@ -1390,25 +1404,32 @@ function runDraw(count) {
   const finish = () => {
     DR.running = false;
     if (batch.length) {
+      $('drWinRound').textContent = R0.t;
       const wn = $('drWinName');
       if (batch.length === 1) { wn.className = 'wn'; wn.textContent = batch[0]; }
       else { wn.className = 'wn multi'; wn.innerHTML = batch.map(n => `<span>${esc(n)}</span>`).join(''); }
-      $('drWinPrize').textContent = (DR.prize ? DR.prize + ' ' : '') + (batch.length > 1 ? `당첨 ${batch.length}명 축하해요!` : (DR.prize ? '당첨!' : '당첨을 축하해요!'));
+      $('drWinPrize').textContent = R0.p ? R0.p + ' 당첨!' : (batch.length > 1 ? `${batch.length}명 축하해요!` : '축하해요!');
       $('drOverlay').classList.remove('hidden');
       drawConfetti(70);
       beep(1047, 0.15, 0.3); setTimeout(() => beep(1319, 0.15, 0.3), 160); setTimeout(() => beep(1568, 0.3, 0.35), 320);
-      if (ROLE !== 'draw') hb({ ph: 'draw', name: batch.join(', '), prize: DR.prize, title: DR.title });
+      if (ROLE !== 'draw') hb({ ph: 'draw', name: batch.join(', '), prize: R0.p, title: R0.t });
     }
-    const left = DR.names.length - DR.won.length;
-    const k = Math.min(DR.batch, left);
-    const right = [['명단 다시 보기', () => { renderDraw(); drawCtrl(); }]];
-    if (left > 0) right.push(['🎁 1명 더', () => { renderDraw(); runDraw(1); }]);
-    if (k > 1) right.push([`🎁 ${k}명 더`, () => { renderDraw(); runDraw(k); }, 'primary']);
-    setCtrl([['명단·경품 수정', drawSetup], ...(ROLE === 'draw' ? [] : [['로비로 돌아가기', () => toLobby()]])], right);
+    setCtrl([['명단·회차 수정', drawSetup], ...(ROLE === 'draw' ? [] : [['로비로 돌아가기', () => toLobby()]])],
+      [['추첨 화면으로', () => { renderDraw(); drawCtrl(); }, 'primary']]);
   };
   one();
 }
 
+function drawOnlyInit() {   // ?role=draw : 경품 추첨 화면만 단독으로 (인터넷 연결·방 코드 불필요)
+  document.body.classList.add('host');
+  $('hostRoot').classList.remove('hidden');
+  makeSnow(18);
+  $('hEv').textContent = CONFIG.EVENT_NAME;
+  $('hRoomMeta').textContent = '';
+  $('hDot').className = 'dot ok'; $('hConn').textContent = '경품 추첨';
+  $('drSave').onclick = drawSetupSave;
+  openDraw();
+}
 /* ---------------- 게임 E: 조별 트리 완성하기 ---------------- */
 const TREE_PER_SEC = 4;   // 1인당 초당 목표 연타 수 (높이면 더 어려워짐)
 const ORN = [[44, 40], [57, 42], [36, 60], [51, 62], [65, 59], [29, 86], [43, 90], [58, 88], [72, 84], [50, 76]];
