@@ -239,6 +239,9 @@ const CONFIG = {
   .drgrp{font-family:'Jua',sans-serif;font-size:2.2vh;color:var(--green);margin-top:1.4vh;word-break:keep-all}
   .drover .wp{font-family:'Jua',sans-serif;font-size:4.4vh;background:var(--gold);color:#fff;border-radius:999px;padding:1vh 3vw;box-shadow:0 4px 0 #B8862E}
   .panel input.txt{width:100%;font-size:15px;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-bottom:10px}
+  #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--cocoa);color:#fff;font-family:'Jua',sans-serif;font-size:18px;padding:12px 22px;border-radius:999px;z-index:50;opacity:0;pointer-events:none}
+  #toast.show{animation:toastin 3s ease forwards}
+  @keyframes toastin{0%{opacity:0;transform:translate(-50%,10px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
   /* 결과 */
   .res-wrap{flex:1;display:flex;gap:4vw;min-height:0;padding-top:1vh}
   .res-col{display:flex;flex-direction:column;min-height:0;overflow:hidden}
@@ -1292,6 +1295,31 @@ function drawLoad() {
 function drawSave() { S.set('pg_draw', { names: DR.names, won: DR.won, title: DR.title, roundsText: DR.roundsText }); }
 const isWon = n => DR.won.some(w => w.n === n);
 const roundWon = r => DR.won.filter(w => w.r === r).length;
+// 공유 링크: 제목·회차·명단·당첨 기록을 주소의 # 뒤에 담음 (# 뒤 내용은 서버로 전송되지 않음)
+const b64e = str => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64d = str => decodeURIComponent(escape(atob(str.replace(/-/g, '+').replace(/_/g, '/'))));
+function drawFromHash() {
+  const m = location.hash.match(/[#&]d=([A-Za-z0-9_-]+)/);
+  if (!m) return false;
+  try {
+    const d = JSON.parse(b64d(m[1]));
+    if (!Array.isArray(d.n) || !d.n.length) return false;
+    S.set('pg_draw', { names: d.n, won: Array.isArray(d.w) ? d.w : [], title: d.t || '경품 추첨', roundsText: d.r || DEFAULT_ROUNDS });
+    history.replaceState(null, '', location.pathname + location.search);   // 새로고침해도 진행 기록이 덮어써지지 않게 주소 정리
+    return true;
+  } catch (e) { return false; }
+}
+function shareDraw() {
+  const url = location.origin + location.pathname + '?role=draw#d=' + b64e(JSON.stringify({ t: DR.title, r: DR.roundsText, n: DR.names, w: DR.won }));
+  const done = () => toast('🔗 공유 링크를 복사했어요. 메신저에 붙여넣어 보내세요.');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, () => prompt('아래 링크를 복사해서 보내세요', url));
+  else prompt('아래 링크를 복사해서 보내세요', url);
+}
+function toast(msg) {
+  let t = $('toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+}
 function openDraw() {
   hClear(); H.g = null; drawLoad();
   if (!DR.names.length) { drawSetup(); return; }
@@ -1344,7 +1372,7 @@ function drawCtrl() {
     const label = r.t.length > 16 ? r.t.slice(0, 16) + '…' : r.t;
     return need > 0 ? [`${label} 추첨 (${need}명)`, () => runDraw(i), 'primary'] : [`✓ ${label}`, () => {}];
   });
-  setCtrl([['명단·회차 수정', drawSetup], ['당첨 기록 초기화', () => { if (confirm('당첨 기록을 지우고 처음부터 다시 추첨할까요?')) { DR.won = []; drawSave(); renderDraw(); drawCtrl(); } }], ...(ROLE === 'draw' ? [] : [['로비로 돌아가기', () => toLobby()]])], right);
+  setCtrl([['명단·회차 수정', drawSetup], ['🔗 공유 링크 복사', shareDraw], ['당첨 기록 초기화', () => { if (confirm('당첨 기록을 지우고 처음부터 다시 추첨할까요?')) { DR.won = []; drawSave(); renderDraw(); drawCtrl(); } }], ...(ROLE === 'draw' ? [] : [['로비로 돌아가기', () => toLobby()]])], right);
 }
 function drawConfetti(n) {
   const box = $('drOverlay'), colors = ['#B23A32', '#2F6B4F', '#D9A441', '#E8C77A', '#7E9C80'];
@@ -1421,6 +1449,7 @@ function runDraw(ri) {
 }
 
 function drawOnlyInit() {   // ?role=draw : 경품 추첨 화면만 단독으로 (인터넷 연결·방 코드 불필요)
+  const shared = drawFromHash();
   document.body.classList.add('host');
   $('hostRoot').classList.remove('hidden');
   makeSnow(18);
@@ -1429,6 +1458,7 @@ function drawOnlyInit() {   // ?role=draw : 경품 추첨 화면만 단독으로
   $('hDot').className = 'dot ok'; $('hConn').textContent = '경품 추첨';
   $('drSave').onclick = drawSetupSave;
   openDraw();
+  if (shared) toast('🎁 공유받은 명단을 불러왔어요');
 }
 /* ---------------- 게임 E: 조별 트리 완성하기 ---------------- */
 const TREE_PER_SEC = 4;   // 1인당 초당 목표 연타 수 (높이면 더 어려워짐)
