@@ -35,6 +35,10 @@ section h3{font-size:19px;margin:30px 0 8px}
 .ing li,.buy label{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
 .ing span:last-child,.buy em{color:var(--sub);font-style:normal;white-space:nowrap}
 .steps{counter-reset:s}.steps li{counter-increment:s;padding:8px 0 8px 34px;position:relative}.steps li::before{content:counter(s);position:absolute;left:0;font-weight:700;color:var(--leaf);font-size:18px}
+.nut{margin-top:20px;padding:16px 0;border-block:1px solid var(--line)}.nut p:first-child{display:flex;align-items:baseline;gap:8px;color:var(--sub)}.nut b{font-size:32px;line-height:1;color:var(--ink);letter-spacing:-.04em}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;margin:14px 0 10px}.nut dl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0}.nut dt{font-size:14px;color:var(--sub);white-space:nowrap}.nut dt i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.nut dd{margin:0;font-weight:700;font-size:18px}
+.cc{background:#f2b632}.cp{background:#c2585a}.cf{background:#6b9a3a}
+.day p{color:var(--sub);font-size:14px;margin-top:4px}
 .tip{background:var(--soft);border-radius:12px;padding:14px 16px;margin-top:18px}
 .page{padding-top:calc(24px + env(safe-area-inset-top))}.page>h2{font-size:30px}.page>p{color:var(--sub);margin-top:6px}
 .day{display:grid;grid-template-columns:52px 1fr;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
@@ -43,6 +47,11 @@ section h3{font-size:19px;margin:30px 0 8px}
 .day svg{width:48px;flex:none}.day .out{opacity:.45;text-decoration:line-through}.day .ok::after{content:"완료";margin-left:auto;color:var(--leaf);font-size:14px;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.chips button{background:var(--soft);border-radius:22px;padding:0 17px;font-weight:600}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .buy label{justify-content:flex-start;align-items:center;cursor:pointer;min-height:48px}.buy em{margin-left:auto}.buy input{width:22px;height:22px;accent-color:var(--hot);margin:0;flex:none}.buy input:checked~*{opacity:.4;text-decoration:line-through}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:26px;padding:4px;margin-top:16px}.seg button{border-radius:22px;font-weight:600;color:var(--sub)}.seg [aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0003}
+.buy small{display:block;color:var(--leaf);font-size:14px}.has{color:var(--leaf)!important}
+.add{display:flex;gap:8px;margin-top:16px}.add input{flex:1}.add button{padding:0 20px}
+.add input,.row input{font:inherit;letter-spacing:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px}
+.row{display:grid;grid-template-columns:1fr 92px 34px 44px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.row input{text-align:right;width:100%;padding:0 10px}.row button{color:var(--sub);font-size:22px}
 .note{color:var(--sub);font-size:15px;margin-top:8px}
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav div{display:grid;grid-template-columns:repeat(4,1fr);max-width:680px;margin:auto}
@@ -58,8 +67,14 @@ nav [aria-current=page]{color:var(--ink)}nav [aria-current=page] svg{stroke:var(
  <section class="w meal" id="meal"></section>
 </div>
 <section id="v-week" class="w page" hidden><h2>이번 주 식단</h2><p>메뉴를 누르면 재료와 만드는 법이 나와요.</p><div class="chips" id="wk"></div><div id="week"></div></section>
-<section id="v-buy" class="w page" hidden><h2>장보기</h2><p id="buyp"></p><div class="chips" id="range"></div><div class="buy" id="buy"></div><div class="acts"><button class="b" id="copy">목록 복사</button><button class="b" id="clear">체크 지우기</button></div><p class="note">소금, 후추, 올리브유 같은 기본 양념은 뺐어요.</p></section>
-<section id="v-set" class="w page" hidden><h2>내 설정</h2><h3>못 먹거나 싫어하는 재료</h3><p class="note">고르면 그 재료가 든 메뉴가 다른 메뉴로 바뀌어요.</p><div class="chips" id="no"></div><p class="note">알레르기가 있으면 양념과 가공품 라벨도 꼭 확인하세요.</p><h3>몇 인분</h3><div class="chips" id="ppl"></div><h3>아이폰 홈 화면에 추가</h3><ol class="steps"><li>Safari로 이 페이지를 열어요.</li><li>공유 버튼을 눌러요.</li><li>‘홈 화면에 추가’를 누르고 추가를 눌러요.</li></ol><p class="note">바꾼 메뉴와 체크 기록은 이 기기에만 저장돼요.</p></section>
+<section id="v-buy" class="w page" hidden><h2>장보기</h2><div class="seg" id="seg"></div>
+<div id="p-list"><div class="chips" id="range"></div><p class="note" id="buyp"></p><div class="buy" id="buy"></div>
+<form class="add" id="xf"><input id="xi" placeholder="더 살 것 적기" aria-label="더 살 것" maxlength="30" autocomplete="off"><button class="b">추가</button></form>
+<div class="acts"><button class="b main" id="move">체크한 것 재고에 넣기</button><button class="b" id="copy">목록 복사</button><button class="b" id="clear">체크 지우기</button></div><p class="tip" id="had" hidden></p><p class="note">소금, 후추, 올리브유 같은 기본 양념은 뺐어요.</p></div>
+<div id="p-stock" hidden><p class="note">여기 있는 재료는 살 것에서 빠져요. 양을 비워 두면 넉넉한 걸로 보고, 양을 적으면 모자란 만큼만 살 것에 나와요.</p>
+<form class="add" id="sf"><input id="si" list="known" placeholder="집에 있는 재료 적기" aria-label="집에 있는 재료" maxlength="30" autocomplete="off"><button class="b">추가</button></form><datalist id="known"></datalist>
+<div id="stock"></div><h3>눌러서 바로 추가</h3><div id="quick"></div></div></section>
+<section id="v-set" class="w page" hidden><h2>내 설정</h2><h3>못 먹거나 싫어하는 재료</h3><p class="note">고르면 그 재료가 든 메뉴가 다른 메뉴로 바뀌어요.</p><div class="chips" id="no"></div><p class="note">알레르기가 있으면 양념과 가공품 라벨도 꼭 확인하세요.</p><h3>몇 인분</h3><div class="chips" id="ppl"></div><h3>영양 수치 기준</h3><p class="note">손질한 생재료 무게로 계산한 1인분 어림값이에요. 고기 부위와 채소 크기에 따라 달라져요. 기름은 한 끼에 1작은술, 스테이크는 안심, 고구마 1개는 150g으로 봤어요. 간식은 합계에 없어요.</p><h3>아이폰 홈 화면에 추가</h3><ol class="steps"><li>Safari로 이 페이지를 열어요.</li><li>공유 버튼을 눌러요.</li><li>‘홈 화면에 추가’를 누르고 추가를 눌러요.</li></ol><p class="note">바꾼 메뉴와 체크 기록은 이 기기에만 저장돼요.</p></section>
 </main>
 <nav aria-label="메뉴"><div id="nav"></div></nav><div id="toast" role="status" hidden></div>
 <script>
@@ -67,39 +82,39 @@ nav [aria-current=page]{color:var(--ink)}nav [aria-current=page] svg{stroke:var(
 // ---------- 메뉴: v=접시 그림, i=재료|양|단위, z=양념, h=만드는 법 ----------
 const M=[
 {id:'b1',s:0,n:'그릭요거트와 블루베리·바나나',t:5,p:'유제품',v:'yogurt berry banana nuts',i:'그릭요거트|150|g;블루베리|60|g;바나나|1|개;견과류|20|g',z:'',h:['그릇에 그릭요거트를 담아요.','바나나를 썰어 블루베리, 견과류와 함께 올려요.'],tip:'냉동 블루베리는 전날 밤 냉장실로 옮겨 두면 편해요.'},
-{id:'b2',s:0,n:'달걀프라이와 아보카도, 방울토마토',t:8,p:'달걀',v:'egg avocado tomato',i:'달걀|2|개;아보카도|0.5|개;방울토마토|6|개',z:'올리브유, 소금, 후추',h:['팬에 기름을 두르고 달걀을 부쳐요.','남은 자리에 토마토를 굴려 살짝 익혀요.','아보카도를 썰어 함께 담아요.']},
+{id:'b2',s:0,n:'달걀프라이와 아보카도, 고구마',t:8,p:'달걀',v:'egg avocado sweet tomato',i:'달걀|2|개;아보카도|0.5|개;방울토마토|6|개;고구마|0.5|개',z:'올리브유, 소금, 후추',h:['팬에 기름을 두르고 달걀을 부쳐요.','남은 자리에 토마토를 굴려 살짝 익혀요.','아보카도와 구워 둔 고구마를 함께 담아요.']},
 {id:'b3',s:0,n:'고구마와 삶은 달걀, 사과',t:5,p:'달걀',v:'sweet boiled apple',i:'고구마|1|개;달걀|2|개;사과|0.5|개',z:'소금',h:['미리 구워 둔 고구마를 데워요.','전날 삶아 둔 달걀을 반으로 잘라요.','사과를 썰어 곁들여요.'],tip:'달걀은 끓는 물에 10분이면 완숙이에요.'},
-{id:'b4',s:0,n:'코티지치즈와 단호박, 딸기',t:5,p:'유제품',v:'cottage kabocha straw nuts',i:'코티지치즈|120|g;단호박|150|g;딸기|5|개;견과류|15|g',z:'꿀 약간',h:['구워 둔 단호박을 데워요.','코티지치즈를 담고 꿀을 조금 뿌려요.','딸기와 견과류를 올려요.']},
-{id:'b5',s:0,n:'시금치 버섯 스크램블',t:10,p:'달걀',v:'scramble spinach mushroom',i:'달걀|2|개;시금치|50|g;양송이버섯|4|개',z:'올리브유, 소금, 후추',h:['버섯을 썰어 먼저 노릇하게 볶아요.','시금치를 넣고 숨이 죽으면 옆으로 밀어요.','달걀을 풀어 넣고 천천히 저어 익혀요.']},
-{id:'b6',s:0,n:'훈제연어와 아보카도, 삶은 달걀',t:5,p:'생선',v:'smoked avocado boiled tomato',i:'훈제연어|70|g;아보카도|0.5|개;달걀|1|개;방울토마토|5|개',z:'레몬즙, 후추',h:['삶아 둔 달걀을 반으로 잘라요.','아보카도와 토마토를 썰어 담아요.','연어를 올리고 레몬즙을 뿌려요.']},
-{id:'b7',s:0,n:'두부구이와 달걀, 오이',t:10,p:'두부',v:'tofu egg cucumber',i:'두부|150|g;달걀|1|개;오이|0.5|개',z:'올리브유, 소금',h:['두부는 물기를 닦고 도톰하게 썰어요.','팬에 앞뒤로 노릇하게 구워요.','같은 팬에 달걀을 부치고 오이를 곁들여요.']},
-{id:'b8',s:0,n:'그릭요거트와 사과, 호두',t:5,p:'유제품',v:'yogurt apple nuts',i:'그릭요거트|150|g;사과|0.5|개;호두|20|g',z:'계핏가루, 꿀 약간',h:['사과를 작게 썰어요.','요거트 위에 사과와 호두를 올려요.','계핏가루를 조금 뿌려요.']},
+{id:'b4',s:0,n:'코티지치즈와 단호박, 딸기',t:5,p:'유제품',v:'cottage kabocha straw nuts',i:'코티지치즈|120|g;단호박|200|g;딸기|5|개;견과류|15|g',z:'꿀 약간',h:['구워 둔 단호박을 데워요.','코티지치즈를 담고 꿀을 조금 뿌려요.','딸기와 견과류를 올려요.']},
+{id:'b5',s:0,n:'시금치 버섯 스크램블과 감자',t:10,p:'달걀',v:'scramble potato spinach mushroom',i:'달걀|3|개;시금치|50|g;양송이버섯|4|개;감자|1|개',z:'올리브유, 소금, 후추',h:['버섯을 썰어 먼저 노릇하게 볶아요.','시금치를 넣고 숨이 죽으면 옆으로 밀어요.','달걀을 풀어 넣고 천천히 저어 익히고, 구워 둔 감자를 곁들여요.']},
+{id:'b6',s:0,n:'훈제연어와 아보카도, 삶은 달걀',t:5,p:'생선',v:'smoked avocado boiled tomato potato',i:'훈제연어|70|g;아보카도|0.5|개;달걀|1|개;방울토마토|5|개;감자|1|개',z:'레몬즙, 후추',h:['삶아 둔 달걀을 반으로 잘라요.','아보카도와 토마토를 썰어 구워 둔 감자와 담아요.','연어를 올리고 레몬즙을 뿌려요.']},
+{id:'b7',s:0,n:'두부구이와 달걀, 오이, 현미밥',t:10,p:'두부',v:'tofu egg cucumber rice',i:'두부|150|g;달걀|1|개;오이|0.5|개;현미밥|100|g',z:'올리브유, 소금',h:['두부는 물기를 닦고 도톰하게 썰어요.','팬에 앞뒤로 노릇하게 구워요.','같은 팬에 달걀을 부치고 오이를 곁들여요.','현미밥과 함께 담아요.']},
+{id:'b8',s:0,n:'그릭요거트와 사과, 호두',t:5,p:'유제품',v:'yogurt apple nuts',i:'그릭요거트|200|g;사과|0.5|개;호두|20|g',z:'계핏가루, 꿀 약간',h:['사과를 작게 썰어요.','요거트 위에 사과와 호두를 올려요.','계핏가루를 조금 뿌려요.']},
 {id:'b9',s:0,n:'구운 두부와 고구마, 사과',t:10,p:'두부',v:'sweet tofu apple',i:'두부|150|g;고구마|1|개;사과|0.5|개',z:'올리브유, 소금',h:['두부는 물기를 닦고 썰어 노릇하게 구워요.','구워 둔 고구마를 데워요.','사과를 썰어 곁들여요.']},
-{id:'b10',s:0,n:'닭가슴살과 단호박, 방울토마토',t:5,p:'닭고기',v:'kabocha chicken tomato',i:'익힌 닭가슴살|100|g;단호박|150|g;방울토마토|6|개',z:'후추',h:['전날 익혀 둔 닭가슴살을 속까지 뜨겁게 데워요.','구워 둔 단호박도 함께 데워요.','토마토를 씻어 곁들여요.']},
+{id:'b10',s:0,n:'닭가슴살과 단호박, 방울토마토',t:5,p:'닭고기',v:'kabocha chicken tomato avocado',i:'닭가슴살|120|g;단호박|150|g;방울토마토|6|개;아보카도|0.5|개',z:'후추',h:['전날 익혀 둔 닭가슴살을 속까지 뜨겁게 데워요.','구워 둔 단호박도 함께 데워요.','토마토와 아보카도를 곁들여요.']},
 
 {id:'l1',s:1,n:'소고기 단호박 볼',t:15,p:'소고기',v:'ground sweet spinach cottage avocado',i:'다진 소고기|120|g;단호박|100|g;고구마|0.5|개;시금치|40|g;아보카도|0.5|개;코티지치즈|60|g',z:'파프리카가루, 마늘가루, 소금, 후추',h:['다진 소고기에 양념을 넣고 물기가 없어질 때까지 볶아요.','구워 둔 단호박과 고구마를 담아요.','시금치, 아보카도, 코티지치즈를 올려요.'],tip:'도시락이면 차가운 재료는 따로 담고, 고기와 호박만 데워요.'},
 {id:'l2',s:1,n:'닭가슴살과 고구마, 브로콜리',t:20,p:'닭고기',v:'sweet broccoli chicken',i:'닭가슴살|150|g;고구마|1|개;브로콜리|100|g',z:'올리브유, 마늘가루, 소금, 후추',h:['닭가슴살에 양념을 하고 팬에서 속까지 익혀요.','브로콜리는 물 두 숟갈을 넣고 뚜껑을 덮어 2분 익혀요.','구워 둔 고구마와 함께 담아요.']},
-{id:'l3',s:1,n:'연어 감자 샐러드볼',t:15,p:'생선',v:'salmon potato spinach tomato',i:'연어|130|g;감자|1|개;시금치|50|g;방울토마토|6|개',z:'레몬즙, 올리브유, 소금, 후추',h:['연어를 껍질 쪽부터 굽고 뒤집어 속까지 익혀요.','구워 둔 감자를 담아요.','시금치와 토마토를 넣고 레몬즙을 뿌려요.']},
-{id:'l4',s:1,n:'소고기 채소볶음',t:15,p:'소고기',v:'stirbeef',i:'불고기용 소고기|130|g;브로콜리|80|g;파프리카|0.5|개;양송이버섯|4|개;양파|0.25|개',z:'간장, 다진 마늘, 참기름',h:['센 불에 소고기를 먼저 볶아 덜어 둬요.','단단한 채소부터 순서대로 볶아요.','고기를 다시 넣고 간장으로 간해요.']},
-{id:'l5',s:1,n:'닭다리살 아보카도 볼',t:20,p:'닭고기',v:'chicken kabocha spinach avocado',i:'닭다리살|150|g;단호박|120|g;시금치|50|g;아보카도|0.5|개',z:'파프리카가루, 소금, 후추',h:['닭다리살을 껍질 쪽부터 구워 속까지 익혀요.','한 김 식혀 먹기 좋게 썰어요.','단호박, 시금치, 아보카도와 담아요.']},
-{id:'l6',s:1,n:'두부 버섯 볶음과 현미밥',t:15,p:'두부',v:'tofu mushroom rice broccoli',i:'두부|180|g;양송이버섯|5|개;브로콜리|80|g;현미밥|130|g',z:'간장, 다진 마늘, 참기름',h:['두부를 깍둑썰어 노릇하게 구워요.','버섯과 브로콜리를 넣고 볶아요.','간장으로 간하고 밥과 담아요.']},
-{id:'l7',s:1,n:'참치 달걀 샐러드볼',t:10,p:'생선',v:'tuna boiled potato cucumber tomato',i:'참치캔|100|g;달걀|1|개;감자|1|개;오이|0.5|개;방울토마토|5|개',z:'그릭요거트 1큰술, 레몬즙, 후추',h:['참치 기름을 빼고 요거트, 레몬즙과 섞어요.','삶은 달걀과 구운 감자를 담아요.','오이와 토마토를 썰어 곁들여요.']},
-{id:'l8',s:1,n:'새우 채소볶음과 현미밥',t:15,p:'새우',v:'shrimp rice pepper broccoli',i:'냉동 새우|130|g;파프리카|0.5|개;브로콜리|80|g;현미밥|130|g',z:'올리브유, 다진 마늘, 소금, 후추',h:['새우를 해동해 물기를 닦아요.','마늘과 새우를 볶다가 채소를 넣어요.','새우가 완전히 불투명해지면 밥과 담아요.']},
-{id:'l9',s:1,n:'돼지안심과 고구마, 시금치',t:20,p:'돼지고기',v:'pork sweet spinach',i:'돼지안심|150|g;고구마|1|개;시금치|60|g',z:'올리브유, 마늘가루, 소금, 후추',h:['안심을 도톰하게 썰어 양념해요.','팬에서 앞뒤로 굽고 속까지 익혀요.','고구마와 살짝 볶은 시금치를 곁들여요.']},
-{id:'l10',s:1,n:'닭고기 채소볶음',t:15,p:'닭고기',v:'stirchicken',i:'닭가슴살|150|g;브로콜리|80|g;파프리카|0.5|개;당근|0.25|개;양파|0.25|개',z:'간장, 다진 마늘, 참기름',h:['닭고기를 얇게 썰어 속까지 볶아요.','당근, 양파, 브로콜리, 파프리카 순으로 넣어요.','간장으로 간하고 불을 꺼요.']},
+{id:'l3',s:1,n:'연어 감자 샐러드볼',t:15,p:'생선',v:'salmon potato spinach tomato',i:'연어|130|g;감자|2|개;시금치|50|g;방울토마토|6|개',z:'레몬즙, 올리브유, 소금, 후추',h:['연어를 껍질 쪽부터 굽고 뒤집어 속까지 익혀요.','구워 둔 감자를 담아요.','시금치와 토마토를 넣고 레몬즙을 뿌려요.']},
+{id:'l4',s:1,n:'소고기 채소볶음과 현미밥',t:15,p:'소고기',v:'stirbeef rice',i:'불고기용 소고기|130|g;브로콜리|80|g;파프리카|0.5|개;양송이버섯|4|개;양파|0.25|개;현미밥|150|g',z:'간장, 다진 마늘, 참기름',h:['센 불에 소고기를 먼저 볶아 덜어 둬요.','단단한 채소부터 순서대로 볶아요.','고기를 다시 넣고 간장으로 간해요.','현미밥과 함께 담아요.']},
+{id:'l5',s:1,n:'닭다리살 아보카도 볼',t:20,p:'닭고기',v:'chicken kabocha spinach avocado',i:'닭다리살|150|g;단호박|200|g;시금치|50|g;아보카도|0.5|개',z:'파프리카가루, 소금, 후추',h:['닭다리살을 껍질 쪽부터 구워 속까지 익혀요.','한 김 식혀 먹기 좋게 썰어요.','단호박, 시금치, 아보카도와 담아요.']},
+{id:'l6',s:1,n:'두부 버섯 볶음과 현미밥',t:15,p:'두부',v:'tofu mushroom rice broccoli',i:'두부|180|g;양송이버섯|5|개;브로콜리|80|g;현미밥|180|g',z:'간장, 다진 마늘, 참기름',h:['두부를 깍둑썰어 노릇하게 구워요.','버섯과 브로콜리를 넣고 볶아요.','간장으로 간하고 밥과 담아요.']},
+{id:'l7',s:1,n:'참치 달걀 샐러드볼',t:10,p:'생선',v:'tuna boiled potato cucumber tomato',i:'참치캔|100|g;달걀|2|개;감자|2|개;오이|0.5|개;방울토마토|5|개',z:'그릭요거트 1큰술, 레몬즙, 후추',h:['참치 기름을 빼고 요거트, 레몬즙과 섞어요.','삶은 달걀과 구운 감자를 담아요.','오이와 토마토를 썰어 곁들여요.']},
+{id:'l8',s:1,n:'새우 채소볶음과 현미밥',t:15,p:'새우',v:'shrimp rice pepper broccoli',i:'냉동 새우|130|g;파프리카|0.5|개;브로콜리|80|g;현미밥|200|g',z:'올리브유, 다진 마늘, 소금, 후추',h:['새우를 해동해 물기를 닦아요.','마늘과 새우를 볶다가 채소를 넣어요.','새우가 완전히 불투명해지면 밥과 담아요.']},
+{id:'l9',s:1,n:'돼지안심과 고구마, 시금치',t:20,p:'돼지고기',v:'pork sweet spinach',i:'돼지안심|180|g;고구마|1|개;시금치|60|g',z:'올리브유, 마늘가루, 소금, 후추',h:['안심을 도톰하게 썰어 양념해요.','팬에서 앞뒤로 굽고 속까지 익혀요.','고구마와 살짝 볶은 시금치를 곁들여요.']},
+{id:'l10',s:1,n:'닭고기 채소볶음과 현미밥',t:15,p:'닭고기',v:'stirchicken rice',i:'닭가슴살|150|g;브로콜리|80|g;파프리카|0.5|개;당근|0.25|개;양파|0.25|개;현미밥|150|g',z:'간장, 다진 마늘, 참기름',h:['닭고기를 얇게 썰어 속까지 볶아요.','당근, 양파, 브로콜리, 파프리카 순으로 넣어요.','간장으로 간하고 불을 꺼요.','현미밥과 함께 담아요.']},
 
 {id:'d1',s:2,n:'스테이크와 허브 감자, 브로콜리니',t:25,p:'소고기',v:'potato broccolini steak',i:'스테이크용 소고기|160|g;감자|2|개;브로콜리니|80|g',z:'올리브유, 로즈메리, 소금, 후추',h:['감자를 썰어 양념하고 200도 오븐이나 에어프라이어에 20분 구워요.','마지막 8분에 브로콜리니를 함께 넣어요.','고기는 센 불에 앞뒤로 굽고 5분 두었다 썰어요.'],tip:'브로콜리니가 없으면 브로콜리로 해도 돼요.'},
-{id:'d2',s:2,n:'연어구이와 단호박, 아스파라거스',t:25,p:'생선',v:'kabocha asparagus salmon',i:'연어|150|g;단호박|150|g;아스파라거스|6|개',z:'올리브유, 레몬즙, 소금, 후추',h:['단호박을 썰어 200도에 20분 구워요.','아스파라거스는 마지막 8분에 넣어요.','연어를 껍질 쪽부터 구워 속까지 익히고 레몬즙을 뿌려요.']},
-{id:'d3',s:2,n:'닭다리살과 감자, 구운 채소',t:30,p:'닭고기',v:'potato broccoli chicken tomato',i:'닭다리살|160|g;감자|1|개;브로콜리|100|g;방울토마토|6|개',z:'올리브유, 마늘가루, 로즈메리, 소금',h:['모든 재료를 양념해 오븐 팬 하나에 펼쳐요.','200도에 25분 굽고, 브로콜리와 토마토는 마지막 10분에 넣어요.','닭고기 속까지 익었는지 확인해요.']},
-{id:'d4',s:2,n:'두부 스테이크와 버섯, 시금치',t:20,p:'두부',v:'tofu mushroom spinach',i:'두부|200|g;양송이버섯|6|개;시금치|70|g',z:'간장, 다진 마늘, 참기름',h:['두부 물기를 닦고 두껍게 썰어 구워요.','버섯을 노릇하게 볶고 간장으로 간해요.','시금치를 살짝 볶아 곁들여요.']},
-{id:'d5',s:2,n:'소고기 버섯 채소볶음',t:20,p:'소고기',v:'stirbeef',i:'불고기용 소고기|140|g;양송이버섯|6|개;콜리플라워|80|g;브로콜리|80|g;파프리카|0.5|개',z:'간장, 다진 마늘, 참기름',h:['콜리플라워와 브로콜리를 먼저 2분 쪄요.','센 불에 고기와 버섯을 볶아요.','채소를 모두 넣고 간장으로 간해요.']},
-{id:'d6',s:2,n:'새우와 구운 파프리카, 감자',t:25,p:'새우',v:'potato pepper shrimp',i:'냉동 새우|150|g;감자|1|개;파프리카|1|개',z:'올리브유, 다진 마늘, 레몬즙, 소금',h:['감자를 썰어 200도에 20분 구워요.','파프리카는 마지막 10분에 넣어요.','새우를 마늘과 볶아 완전히 익히고 레몬즙을 뿌려요.']},
-{id:'d7',s:2,n:'고등어구이와 단호박, 브로콜리',t:25,p:'생선',v:'kabocha broccoli mackerel',i:'고등어|1|토막;단호박|150|g;브로콜리|100|g',z:'올리브유, 레몬즙, 후추',h:['단호박을 200도에 20분 구워요.','고등어를 껍질 쪽부터 구워 속까지 익혀요.','브로콜리를 쪄서 함께 담아요.'],tip:'자반고등어라면 소금은 넣지 않아도 돼요.'},
+{id:'d2',s:2,n:'연어구이와 단호박, 아스파라거스',t:25,p:'생선',v:'kabocha asparagus salmon',i:'연어|150|g;단호박|250|g;아스파라거스|6|개',z:'올리브유, 레몬즙, 소금, 후추',h:['단호박을 썰어 200도에 20분 구워요.','아스파라거스는 마지막 8분에 넣어요.','연어를 껍질 쪽부터 구워 속까지 익히고 레몬즙을 뿌려요.']},
+{id:'d3',s:2,n:'닭다리살과 감자, 구운 채소',t:30,p:'닭고기',v:'potato broccoli chicken tomato',i:'닭다리살|160|g;감자|2|개;브로콜리|100|g;방울토마토|6|개',z:'올리브유, 마늘가루, 로즈메리, 소금',h:['모든 재료를 양념해 오븐 팬 하나에 펼쳐요.','200도에 25분 굽고, 브로콜리와 토마토는 마지막 10분에 넣어요.','닭고기 속까지 익었는지 확인해요.']},
+{id:'d4',s:2,n:'두부 스테이크와 버섯, 시금치, 현미밥',t:20,p:'두부',v:'tofu mushroom spinach rice',i:'두부|200|g;양송이버섯|6|개;시금치|70|g;현미밥|180|g',z:'간장, 다진 마늘, 참기름',h:['두부 물기를 닦고 두껍게 썰어 구워요.','버섯을 노릇하게 볶고 간장으로 간해요.','시금치를 살짝 볶아 곁들여요.','현미밥과 함께 담아요.']},
+{id:'d5',s:2,n:'소고기 버섯 채소볶음과 현미밥',t:20,p:'소고기',v:'stirbeef rice',i:'불고기용 소고기|140|g;양송이버섯|6|개;콜리플라워|80|g;브로콜리|80|g;파프리카|0.5|개;현미밥|150|g',z:'간장, 다진 마늘, 참기름',h:['콜리플라워와 브로콜리를 먼저 2분 쪄요.','센 불에 고기와 버섯을 볶아요.','채소를 모두 넣고 간장으로 간해요.','현미밥과 함께 담아요.']},
+{id:'d6',s:2,n:'새우와 구운 파프리카, 감자',t:25,p:'새우',v:'potato pepper shrimp avocado',i:'냉동 새우|180|g;감자|2|개;파프리카|1|개;아보카도|0.5|개',z:'올리브유, 다진 마늘, 레몬즙, 소금',h:['감자를 썰어 200도에 20분 구워요.','파프리카는 마지막 10분에 넣어요.','새우를 마늘과 볶아 완전히 익히고 레몬즙을 뿌린 뒤 아보카도를 곁들여요.']},
+{id:'d7',s:2,n:'고등어구이와 단호박, 브로콜리',t:25,p:'생선',v:'kabocha broccoli mackerel',i:'고등어|1|토막;단호박|250|g;브로콜리|100|g',z:'올리브유, 레몬즙, 후추',h:['단호박을 200도에 20분 구워요.','고등어를 껍질 쪽부터 구워 속까지 익혀요.','브로콜리를 쪄서 함께 담아요.'],tip:'자반고등어라면 소금은 넣지 않아도 돼요.'},
 {id:'d8',s:2,n:'돼지안심과 사과, 구운 고구마',t:25,p:'돼지고기',v:'sweet broccolini pork apple',i:'돼지안심|160|g;고구마|1|개;브로콜리니|80|g;사과|0.5|개',z:'올리브유, 로즈메리, 소금, 후추',h:['고구마를 썰어 200도에 25분 구워요.','안심을 앞뒤로 굽고 속까지 익혀요.','같은 팬에 사과와 브로콜리니를 살짝 구워요.']},
 {id:'d9',s:2,n:'닭가슴살과 아스파라거스, 고구마',t:25,p:'닭고기',v:'sweet asparagus chicken',i:'닭가슴살|160|g;고구마|1|개;아스파라거스|6|개',z:'올리브유, 파프리카가루, 소금, 후추',h:['고구마를 썰어 200도에 25분 구워요.','닭가슴살을 뚜껑 덮고 속까지 익혀요.','아스파라거스를 팬에 3분 구워요.']},
-{id:'d10',s:2,n:'다진 소고기와 가지, 토마토',t:20,p:'소고기',v:'ground eggplant tomato spinach',i:'다진 소고기|140|g;가지|1|개;방울토마토|8|개;시금치|50|g',z:'올리브유, 다진 마늘, 소금, 후추',h:['가지를 도톰하게 썰어 앞뒤로 구워요.','다진 소고기를 완전히 볶아요.','토마토를 넣어 자작해지면 시금치와 담아요.']},
-{id:'d11',s:2,n:'채소 듬뿍 프리타타',t:25,p:'달걀',v:'frittata tomato spinach',i:'달걀|3|개;시금치|60|g;파프리카|0.5|개;양송이버섯|4|개;방울토마토|5|개',z:'올리브유, 소금, 후추',h:['채소를 먼저 볶아 물기를 날려요.','달걀을 풀어 붓고 약불로 뚜껑을 덮어요.','가운데까지 익으면 토마토와 담아요.']},
-{id:'d12',s:2,n:'스테이크와 버섯, 단호박',t:25,p:'소고기',v:'kabocha mushroom steak',i:'스테이크용 소고기|160|g;양송이버섯|6|개;단호박|150|g',z:'올리브유, 소금, 후추',h:['단호박을 200도에 20분 구워요.','고기를 센 불에 굽고 5분 쉬게 해요.','고기 굽던 팬에 버섯을 볶아요.']}
+{id:'d10',s:2,n:'다진 소고기와 가지, 토마토, 현미밥',t:20,p:'소고기',v:'ground eggplant tomato spinach rice',i:'다진 소고기|140|g;가지|1|개;방울토마토|8|개;시금치|50|g;현미밥|130|g',z:'올리브유, 다진 마늘, 소금, 후추',h:['가지를 도톰하게 썰어 앞뒤로 구워요.','다진 소고기를 완전히 볶아요.','토마토를 넣어 자작해지면 시금치와 담아요.','현미밥과 함께 담아요.']},
+{id:'d11',s:2,n:'채소 듬뿍 프리타타와 감자',t:25,p:'달걀',v:'frittata tomato spinach potato',i:'달걀|3|개;시금치|60|g;파프리카|0.5|개;양송이버섯|4|개;방울토마토|5|개;감자|2|개',z:'올리브유, 소금, 후추',h:['채소를 먼저 볶아 물기를 날려요.','달걀을 풀어 붓고 약불로 뚜껑을 덮어요.','가운데까지 익으면 토마토, 구워 둔 감자와 담아요.']},
+{id:'d12',s:2,n:'스테이크와 버섯, 단호박',t:25,p:'소고기',v:'kabocha mushroom steak',i:'스테이크용 소고기|160|g;양송이버섯|6|개;단호박|250|g',z:'올리브유, 소금, 후추',h:['단호박을 200도에 20분 구워요.','고기를 센 불에 굽고 5분 쉬게 해요.','고기 굽던 팬에 버섯을 볶아요.']}
 ];
 const SL=['아침','점심','저녁'],WD='일월화수목금토';
 const NO={소고기:/소고기/,돼지고기:/돼지/,닭고기:/닭/,생선:/연어|참치|고등어/,새우:/새우/,달걀:/달걀/,유제품:/요거트|치즈/,견과류:/견과|호두/,'콩·두부':/두부|간장/,밀:/간장/,아보카도:/아보카도/,버섯:/버섯/,브로콜리:/브로콜리/,고구마:/고구마/,가지:/가지/};
@@ -109,7 +124,7 @@ for(const m of M){m.v=m.v.split(' ');m.ing=m.i.split(';').map(x=>{const[n,q,u]=x
 const by=Object.fromEntries(M.map(m=>[m.id,m])),pool=[0,1,2].map(s=>M.filter(m=>m.s===s));
 
 // ---------- 저장 ----------
-const KEY='onePlate1';let S={no:[],ppl:1,swap:{},done:{},out:{},buy:{},range:3};
+const KEY='onePlate1';let S={no:[],ppl:1,swap:{},done:{},out:{},buy:{},range:3,stock:{},extra:[]};
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 
@@ -132,7 +147,26 @@ const k=(n,s)=>n+'-'+s;
 const get=(n,s)=>{const w=by[S.swap[k(n,s)]];if(w&&ok(w))return w;const b=base(n)[s];if(ok(b))return b;
   const near=[-2,-1,1,2].filter(x=>n+x>=0).map(x=>base(n+x)[s]);const c=pool[s].filter(ok);
   return c.map((m,i)=>[hash(n,i+s*40)-(near.includes(m)?1:0),m]).sort((a,b)=>b[0]-a[0])[0]?.[1]||null};
-const amt=(q,u)=>{q=Math.round(q*S.ppl*100)/100;if(u==='g')return q+'g';const w=Math.floor(q),f={.25:'¼',.5:'½',.75:'¾'}[+(q-w).toFixed(2)];return(f?(w||'')+f:q)+u};
+const amt=(q,u)=>raw(q*S.ppl,u),raw=(q,u)=>{q=Math.round(q*100)/100;if(u==='g')return q+'g';const w=Math.floor(q),f={.25:'¼',.5:'½',.75:'¾'}[+(q-w).toFixed(2)];return(f?(w||'')+f:q)+u};
+
+// ---------- 재고: 이름 → 양, null은 넉넉함 ----------
+const KN={};for(const m of M)for(const x of m.ing)KN[x.n]=x.u;
+const inS=x=>Object.hasOwn(S.stock,x),r2=q=>Math.round(q*100)/100;
+const lack=(x,q)=>!inS(x)?q:S.stock[x]===null?0:Math.max(0,r2(q-S.stock[x]));
+const put=(x,q)=>{if(inS(x)&&S.stock[x]===null)return;S.stock[x]=q===null?null:r2((S.stock[x]||0)+q)};
+const eat=(K,m)=>{const u={};for(const x of m.ing)if(inS(x.n)&&S.stock[x.n]!==null){const q=Math.min(S.stock[x.n],x.q*S.ppl);u[x.n]=q;S.stock[x.n]=r2(S.stock[x.n]-q);if(!S.stock[x.n])delete S.stock[x.n]}S.done[K]={u}};
+const uneat=K=>{const u=S.done[K]?.u;for(const x in u||{})put(x,u[x]);delete S.done[K]};
+const known=t=>{t=t.trim().replace(/\s+/g,' ');return Object.keys(KN).find(x=>x.replace(/ /g,'')===t.replace(/ /g,''))||t};
+const esc=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+// ---------- 영양: 생것 100g당 [열량kcal, 탄수화물, 단백질, 지방, 식이섬유 g], 뒤는 1개(토막)의 먹는 무게 g ----------
+const N={그릭요거트:[97,4,9,5,0],블루베리:[57,14.5,.7,.3,2.4],바나나:[89,22.8,1.1,.3,2.6,110],견과류:[607,21,20,54,7],호두:[654,13.7,15.2,65.2,6.7],달걀:[143,.7,12.6,9.5,0,50],아보카도:[160,8.5,2,14.7,6.7,140],방울토마토:[18,3.9,.9,.2,1.2,15],고구마:[147,35.5,1.1,.2,2.4,150],사과:[52,13.8,.3,.2,2.4,200],코티지치즈:[98,3.4,11.1,4.3,0],단호박:[57,13.6,1.7,.3,3],딸기:[32,7.7,.7,.3,2,18],시금치:[23,3.6,2.9,.4,2.2],양송이버섯:[22,3.3,3.1,.3,1,18],훈제연어:[117,0,18.3,4.3,0],두부:[97,3,9.6,5.5,1],오이:[15,3.6,.7,.1,.5,200],'다진 소고기':[215,0,18.6,15,0],닭가슴살:[120,0,22.5,2.6,0],브로콜리:[34,6.6,2.8,.4,2.6],연어:[208,0,20.4,13.4,0],감자:[70,16,2,.1,2,150],'불고기용 소고기':[166,0,22,8,0],파프리카:[31,6,1,.3,2.1,140],양파:[40,9.3,1.1,.1,1.7,200],닭다리살:[177,0,18,11.5,0],현미밥:[150,32,3.2,1.1,1.8],참치캔:[130,0,25,3,0],'냉동 새우':[85,0,20,.6,0],돼지안심:[120,0,22,3.3,0],당근:[41,9.6,.9,.2,2.8,150],'스테이크용 소고기':[205,0,20,13.4,0],브로콜리니:[35,5,3.5,.6,2.5],아스파라거스:[20,3.9,2.2,.1,2.1,18],고등어:[205,0,18.6,13.9,0,130],콜리플라워:[25,5,1.9,.3,2],가지:[25,5.9,1,.2,3,180]};
+const NZ=[[/올리브유|참기름/,[44,0,0,5,0]],[/꿀/,[15,4,0,0,0]],[/간장/,[7,.8,1,0,0]],[/그릭요거트 1큰술/,[15,.6,1.4,.8,0]]];
+for(const m of M){m.nu=[0,0,0,0,0];for(const x of m.ing){const a=N[x.n],w=(x.u==='g'?x.q:x.q*a[5])/100;m.nu=m.nu.map((v,i)=>v+a[i]*w)}for(const[q,a]of NZ)if(q.test(m.z))m.nu=m.nu.map((v,i)=>v+a[i])}
+const kc=x=>Math.round(x/10)*10,cm=x=>kc(x).toLocaleString('ko-KR');
+const dayNu=d=>{const a=[0,1,2].filter(j=>!S.out[k(d,j)]).map(j=>get(d,j)).filter(Boolean);return{n:a.length,v:a.reduce((t,m)=>t.map((v,i)=>v+m.nu[i]),[0,0,0,0,0])}};
+const nutri=m=>{const[c,a,p,f,b]=m.nu,e=[a*4,p*4,f*9],t=e[0]+e[1]+e[2],D=dayNu(n);
+ return`<div class="nut"><p><b>약 ${cm(c)}</b>kcal, 1인분</p><div class="bar" role="img" aria-label="열량 비율 탄수화물 ${Math.round(e[0]/t*100)}%, 단백질 ${Math.round(e[1]/t*100)}%, 지방 ${Math.round(e[2]/t*100)}%">${['cc','cp','cf'].map((x,i)=>`<span class="${x}" style="width:${e[i]/t*100}%"></span>`).join('')}</div><dl>${[['탄수화물',a,'cc'],['단백질',p,'cp'],['지방',f,'cf'],['식이섬유',b]].map(([x,v,z])=>`<div><dt>${z?`<i class="${z}"></i>`:''}${x}</dt><dd>${Math.round(v)}g</dd></div>`).join('')}</dl>${D.n?`<p class="note">이날 ${D.n===3?'세 끼':`집밥 ${D.n}끼`} 합계: 약 ${cm(D.v[0])}kcal, 단백질 ${Math.round(D.v[2])}g</p>`:''}</div>`};
 
 // ---------- 접시 그림 ----------
 let seed=1;const R=(a=1,b)=>{seed=(seed*16807)%2147483647;const x=seed/2147483647;return b===undefined?x*a:a+x*(b-a)};
@@ -185,7 +219,7 @@ tomato:()=>pile(7,40,(x,y)=>g(x,y,0,tom,1.12)),cucumber:()=>pile(9,46,(x,y)=>g(x
 mushroom:()=>pile(10,50,(x,y)=>g(x,y,R(-60,60),mush,1.15)),pepper:()=>pile(14,50,(x,y,i)=>g(x,y,R(-70,70),pep(['#d9331f','#ee8a24','#f3bd2d'][i%3]),1.15)),
 eggplant:()=>pile(8,48,(x,y)=>g(x,y,R(90),disc(24,'#4b2a5e','#d9b98a','<path d="M-10-4L10-2M-8 6L9 7" stroke="#94683a" stroke-width="3"/>'))),
 stirbeef:()=>wok('#6f4630','#a87355'),stirchicken:()=>wok('#c08a4c','#f0d3a2')};
-const POS={1:[[200,200,1]],3:[[122,208,1],[204,192,1],[280,210,1]],4:[[134,142,.98],[264,138,.98],[136,262,.98],[266,264,.98]],5:[[116,196,.92],[284,206,.92],[200,112,.92],[196,292,.9],[200,200,.95]]};
+const POS={1:[[200,200,1]],2:[[160,200,.82],[298,212,.95]],3:[[122,208,1],[204,192,1],[280,210,1]],4:[[134,142,.98],[264,138,.98],[136,262,.98],[266,264,.98]],5:[[116,196,.92],[284,206,.92],[200,112,.92],[196,292,.9],[200,200,.95]]};
 const plate=(m,small)=>{seed=[...m.id].reduce((a,c)=>a*31+c.charCodeAt(0),7);
  const ps=POS[m.v.length],food=m.v.map((v,i)=>g(ps[i][0],ps[i][1],0,F[v](),ps[i][2])).join('');
  return `<svg viewBox="${small?'14 14 372 372':'0 0 400 400'}" ${small?'aria-hidden="true"':`role="img" aria-label="${m.n} 접시 그림"`}>${small?'':`<g stroke="#17181a" stroke-width="15" stroke-linecap="round"><path d="M-200 60H600M-200 345H600M60-20V420M340-20V420M200-20V420"/></g><g stroke="#45484c" stroke-width="3" stroke-linecap="round"><path d="M-200 55H600M-200 340H600"/></g><ellipse cx="208" cy="212" rx="185" ry="182" fill="#0e0f10" opacity=".55"/>`}<circle cx="200" cy="200" r="184" fill="#d9d7d1"/><circle cx="199" cy="198" r="182" fill="#faf9f6"/><circle cx="200" cy="200" r="145" fill="#e3e1db"/><circle cx="201" cy="202" r="143" fill="#f4f3ef"/><g transform="translate(200 200) scale(1.08) translate(-200 -200)">${food}</g></svg>`};
@@ -201,18 +235,26 @@ const drawToday=()=>{const m=get(n,s),K=k(n,s),df=n-today();
  if(!m){$('plate').innerHTML='';$('meal').innerHTML='<h2>고를 수 있는 메뉴가 없어요</h2><p class="meta">설정에서 뺀 재료를 줄여 주세요.</p>';return}
  $('plate').innerHTML=plate(m);const done=S.done[K],out=S.out[K];
  $('meal').innerHTML=`<h2>${m.n}</h2><p class="meta">${out?'이 끼니는 밖에서 먹어요. 장보기에서 뺐어요.':`${m.t}분, ${S.ppl}인분`}</p>
- <div class="acts"><button class="b main ${done?'on':''}" data-a="done" aria-pressed="${!!done}">${done?'먹었어요, 완료':'먹었어요'}</button><button class="b" data-a="swap">다른 메뉴로</button><button class="b" data-a="out" aria-pressed="${!!out}">${out?'집밥으로 되돌리기':'밖에서 먹어요'}</button>${S.swap[K]?'<button class="b" style="grid-column:1/-1" data-a="undo">원래 메뉴로 되돌리기</button>':''}</div>
- <h3>재료</h3><ul class="ing">${m.ing.map(x=>`<li><span>${x.n}</span><span>${amt(x.q,x.u)}</span></li>`).join('')}</ul>${m.z?`<p class="note">양념: ${m.z}</p>`:''}
+ <div class="acts"><button class="b main ${done?'on':''}" data-a="done" aria-pressed="${!!done}">${done?'먹었어요, 완료':'먹었어요'}</button><button class="b" data-a="swap">다른 메뉴로</button><button class="b" data-a="out" aria-pressed="${!!out}">${out?'집밥으로 되돌리기':'밖에서 먹어요'}</button>${S.swap[K]?'<button class="b" style="grid-column:1/-1" data-a="undo">원래 메뉴로 되돌리기</button>':''}</div>${nutri(m)}
+ <h3>재료</h3><ul class="ing">${m.ing.map(x=>`<li><span>${x.n}</span><span class="${lack(x.n,x.q*S.ppl)?'':'has'}">${lack(x.n,x.q*S.ppl)?'':'집에 있음, '}${amt(x.q,x.u)}</span></li>`).join('')}</ul>${m.z?`<p class="note">양념: ${m.z}</p>`:''}
  <h3>만드는 법</h3><ol class="steps">${m.h.map(x=>`<li>${x}</li>`).join('')}</ol>${m.tip?`<p class="tip">${m.tip}</p>`:''}`};
 const drawWeek=()=>{const t=today(),a=t-t%7+wk*7;$('wk').innerHTML=chip('이번 주',!wk,0)+chip('다음 주',wk,1);
- $('week').innerHTML=Array.from({length:7},(_,i)=>{const d=a+i;return`<div class="day ${d===t?'now':''}"><b>${D(d).getUTCDate()}<small>${wd(d)}요일</small></b><div>${[0,1,2].map(j=>{const m=get(d,j);return m?`<button data-d="${d}" data-s="${j}" class="${S.out[k(d,j)]?'out':S.done[k(d,j)]?'ok':''}" aria-label="${SL[j]} ${m.n}">${plate(m,1)}<span>${m.n}</span></button>`:''}).join('')}</div></div>`}).join('')};
-let list=[];
-const drawBuy=()=>{const t=today(),sum={};for(let d=t;d<t+S.range;d++)for(let j=0;j<3;j++){if(S.out[k(d,j)]||S.done[k(d,j)])continue;for(const x of get(d,j)?.ing||[]){(sum[x.n]??={...x,q:0}).q+=x.q}}
+ $('week').innerHTML=Array.from({length:7},(_,i)=>{const d=a+i;return`<div class="day ${d===t?'now':''}"><b>${D(d).getUTCDate()}<small>${wd(d)}요일</small></b><div>${[0,1,2].map(j=>{const m=get(d,j);return m?`<button data-d="${d}" data-s="${j}" class="${S.out[k(d,j)]?'out':S.done[k(d,j)]?'ok':''}" aria-label="${SL[j]} ${m.n}">${plate(m,1)}<span>${m.n}</span></button>`:''}).join('')}${dayNu(d).n?`<p>${dayNu(d).n<3?`집밥 ${dayNu(d).n}끼 `:''}약 ${cm(dayNu(d).v[0])}kcal, 단백질 ${Math.round(dayNu(d).v[2])}g</p>`:''}</div></div>`}).join('')};
+let list=[],seg='list';
+const group=a=>{const G=[...CAT.map(c=>c[0]),'그 밖'].map(c=>[c,[]]);for(const x of a)G[CATX.test(x.n)||!(x.n in KN)?4:CAT.findIndex(c=>c[1].test(x.n))][1].push(x);return G.filter(c=>c[1].length)};
+const drawBuy=()=>{const t=today(),sum={},had=[];
+ $('seg').innerHTML=chip('살 것',seg==='list','list')+chip('우리집 재고',seg==='stock','stock');$('p-list').hidden=seg!=='list';$('p-stock').hidden=seg==='list';
+ if(seg==='stock')return drawStock();
+ for(let d=t;d<t+S.range;d++)for(let j=0;j<3;j++){if(S.out[k(d,j)]||S.done[k(d,j)])continue;for(const x of get(d,j)?.ing||[])(sum[x.n]??={...x,q:0}).q+=x.q*S.ppl}
+ list=[];for(const x of Object.values(sum)){const q=lack(x.n,x.q);if(q)list.push({...x,need:x.q,q});else had.push(x.n)}
  $('buyp').textContent=`${md(t)}부터 ${md(t+S.range-1)}까지, ${S.ppl}인분`;$('range').innerHTML=[3,7].map(r=>chip(r+'일치',S.range===r,r)).join('');
- const G=[...CAT.map(c=>c[0]),'그 밖'].map(c=>[c,[]]);list=Object.values(sum);
- for(const x of list)G[CATX.test(x.n)?4:CAT.findIndex(c=>c[1].test(x.n))][1].push(x);
- for(const q in S.buy)if(t-S.buy[q]>=S.range)delete S.buy[q];
- $('buy').innerHTML=G.filter(c=>c[1].length).map(([c,a])=>`<h3>${c}</h3>`+a.map(x=>`<label><input type="checkbox" data-n="${x.n}" ${x.n in S.buy?'checked':''}><span>${x.n}</span><em>${amt(x.q,x.u)}</em></label>`).join('')).join('')||'<p class="tip">살 재료가 없어요.</p>'};
+ for(const q in S.buy)if(t-S.buy[q]>=S.range||!list.some(x=>x.n===q))delete S.buy[q];
+ $('buy').innerHTML=(group(list).map(([c,a])=>`<h3>${c}</h3>`+a.map(x=>`<label><input type="checkbox" data-n="${x.n}" ${x.n in S.buy?'checked':''}><span>${x.n}${x.q<x.need?`<small>집에 ${raw(S.stock[x.n],x.u)} 있어요</small>`:''}</span><em>${raw(x.q,x.u)}</em></label>`).join('')).join('')||'<p class="tip">식단 재료는 집에 다 있어요.</p>')
+ +(S.extra.length?'<h3>따로 적은 것</h3>'+S.extra.map((x,i)=>`<label><input type="checkbox" data-x="${i}" ${x.c?'checked':''}><span>${esc(x.n)}</span><em><button data-del="${i}" aria-label="${esc(x.n)} 지우기">지우기</button></em></label>`).join(''):'');
+ $('had').hidden=!had.length;$('had').textContent='집에 있어서 뺀 재료: '+had.join(', ')};
+const drawStock=()=>{const a=Object.keys(S.stock).map(n=>({n}));
+ $('stock').innerHTML=a.length?group(a).map(([c,l])=>`<h3>${c}</h3>`+l.map(({n:x})=>`<div class="row"><span>${esc(x)}</span><input type="number" inputmode="decimal" min="0" step="any" data-n="${esc(x)}" value="${S.stock[x]??''}" placeholder="넉넉함" aria-label="${esc(x)} 양"><span>${KN[x]||'개'}</span><button data-n="${esc(x)}" aria-label="${esc(x)} 재고에서 빼기">×</button></div>`).join('')).join(''):'<p class="tip">아직 적은 재고가 없어요. 아래 재료를 누르거나 직접 적어 주세요.</p>';
+ $('quick').innerHTML=group(Object.keys(KN).filter(x=>!inS(x)).map(n=>({n}))).map(([c,l])=>`<p class="note">${c}</p><div class="chips">${l.map(x=>`<button data-n="${x.n}">${x.n}</button>`).join('')}</div>`).join('')};
 const drawSet=()=>{$('no').innerHTML=Object.keys(NO).map(x=>chip(x,S.no.includes(x),x)).join('');$('ppl').innerHTML=[1,2,3,4].map(x=>chip(x+'인분',S.ppl===x,x)).join('')};
 const V={today:['식단','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>',drawToday],week:['이번 주','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',drawWeek],buy:['장보기','<path d="M5 9h14l-1.4 10H6.400zM9 9l2-5M15 9l-2-5"/>',drawBuy],set:['설정','<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',drawSet]};
 const go=(v,top=true)=>{view=v;for(const x in V)$('v-'+x).hidden=x!==v;$('nav').innerHTML=Object.entries(V).map(([x,[t,i]])=>`<button data-v="${x}" ${x===v?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg>${t}</button>`).join('');V[v][2]();if(top)scrollTo(0,0)};
@@ -220,15 +262,25 @@ const on=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('b
 on('nav',b=>{if(b.dataset.v==='today'&&view==='today')n=today();go(b.dataset.v)});
 on('tabs',b=>{s=+b.dataset.v;drawToday()});$('prev').onclick=()=>{n--;drawToday()};$('next').onclick=()=>{n++;drawToday()};
 on('meal',b=>{const K=k(n,s),a=b.dataset.a;
- if(a==='swap'){const c=pool[s].filter(ok),i=c.indexOf(get(n,s));if(c.length<2)return toast('바꿀 메뉴가 없어요');S.swap[K]=c[(i+1)%c.length].id;delete S.done[K];scrollTo(0,0)}
- else if(a==='undo')delete S.swap[K];
- else{const o=S[a];if(o[K])delete o[K];else{o[K]=1;delete S[a==='done'?'out':'done'][K]}}
+ if(a==='swap'){const c=pool[s].filter(ok),i=c.indexOf(get(n,s));if(c.length<2)return toast('바꿀 메뉴가 없어요');S.swap[K]=c[(i+1)%c.length].id;uneat(K);scrollTo(0,0)}
+ else if(a==='undo'){uneat(K);delete S.swap[K]}
+ else if(a==='done'){if(S.done[K])uneat(K);else{delete S.out[K];eat(K,get(n,s))}}
+ else if(S.out[K])delete S.out[K];else{uneat(K);S.out[K]=1}
  save();drawToday()});
 on('week',b=>{n=+b.dataset.d;s=+b.dataset.s;go('today')});on('wk',b=>{wk=+b.dataset.v;drawWeek()});
 on('range',b=>{S.range=+b.dataset.v;save();drawBuy()});
-$('buy').addEventListener('change',e=>{const x=e.target.dataset.n;if(e.target.checked)S.buy[x]=today();else delete S.buy[x];save()});
-$('clear').onclick=()=>{S.buy={};save();drawBuy()};
-$('copy').onclick=async()=>{const t=list.filter(x=>!(x.n in S.buy)).map(x=>`${x.n} ${amt(x.q,x.u)}`).join('\n');try{await navigator.clipboard.writeText(t);toast('복사했어요')}catch{toast('복사하지 못했어요')}};
+on('seg',b=>{seg=b.dataset.v;drawBuy()});$('known').innerHTML=Object.keys(KN).map(x=>`<option value="${x}">`).join('');
+$('buy').addEventListener('change',e=>{const{n:x,x:i}=e.target.dataset,c=e.target.checked;if(i)S.extra[i].c=c;else if(c)S.buy[x]=today();else delete S.buy[x];save()});
+on('buy',b=>{S.extra.splice(+b.dataset.del,1);save();drawBuy()});
+$('clear').onclick=()=>{S.buy={};S.extra.forEach(x=>x.c=false);save();drawBuy()};
+$('move').onclick=()=>{const a=list.filter(x=>x.n in S.buy),e=S.extra.filter(x=>x.c);if(!a.length&&!e.length)return toast('산 재료를 먼저 체크해 주세요');
+ a.forEach(x=>put(x.n,x.q));e.forEach(x=>put(x.n,null));S.buy={};S.extra=S.extra.filter(x=>!x.c);save();drawBuy();toast(`${a.length+e.length}개를 재고에 넣었어요`)};
+$('xf').onsubmit=e=>{e.preventDefault();const x=$('xi').value.trim();if(!x)return;S.extra.push({n:x,c:false});$('xi').value='';save();drawBuy()};
+$('sf').onsubmit=e=>{e.preventDefault();const x=known($('si').value);if(!x)return;$('si').value='';if(inS(x))return toast('이미 재고에 있어요');S.stock[x]=null;save();drawStock()};
+on('quick',b=>{S.stock[b.dataset.n]=null;save();drawStock();toast(b.dataset.n+' 추가')});
+on('stock',b=>{delete S.stock[b.dataset.n];save();drawStock()});
+$('stock').addEventListener('change',e=>{const v=e.target.value,x=e.target.dataset.n;if(v===''||!(+v>=0))S.stock[x]=null;else if(+v===0)delete S.stock[x];else S.stock[x]=+v;save();drawStock()});
+$('copy').onclick=async()=>{const t=[...list.filter(x=>!(x.n in S.buy)).map(x=>`${x.n} ${raw(x.q,x.u)}`),...S.extra.filter(x=>!x.c).map(x=>x.n)].join('\n');try{await navigator.clipboard.writeText(t);toast('복사했어요')}catch{toast('복사하지 못했어요')}};
 on('no',b=>{const x=b.dataset.v;S.no=S.no.includes(x)?S.no.filter(y=>y!==x):[...S.no,x];save();drawSet()});
 on('ppl',b=>{S.ppl=+b.dataset.v;save();drawSet()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==seen){seen=n=today();go(view)}});
