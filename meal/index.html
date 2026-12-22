@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>오늘의 한 접시</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="단백질, 구운 채소, 감자·고구마로 매일 짜 주는 한 접시 식단">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#292b2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="한 접시">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17181a);--ink:light-dark(#1d1e20,#f4f3f0);--sub:light-dark(#62656a,#a9abb0);--line:light-dark(#e4e4e2,#34363a);--soft:light-dark(#f4f4f2,#232528);--hot:#f5822a;--leaf:light-dark(#3c6b1f,#a5cf7c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.02em;word-break:keep-all;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}h1,h2{line-height:1.2;letter-spacing:-.035em}li{list-style:none}
+button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.w{max-width:680px;margin:auto;padding-inline:20px}
+[hidden]{display:none!important}
+.stove{background:#292b2e;color:#fff;padding-top:env(safe-area-inset-top);overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;padding-block:14px 0}
+.top h1{font-size:24px;font-weight:700}.top button{width:44px;font-size:26px;line-height:1}.top button:disabled{opacity:.25}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.tabs button{border-radius:22px;color:#c9cbce;font-weight:600}.tabs [aria-pressed=true]{background:#fff;color:#1d1e20}
+#plate svg{display:block;width:min(100%,430px);margin:0 auto -12px}
+.meal{padding-block:24px 8px}.meal h2{font-size:28px;font-weight:700}
+.meta{color:var(--sub);margin-top:6px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.b{background:var(--soft);border-radius:12px;font-weight:600;padding:12px}.b.main{background:var(--hot);color:#1d1204;grid-column:1/-1}.b.on{background:var(--leaf);color:var(--bg)}
+section h3{font-size:19px;margin:30px 0 8px}
+.ing li,.buy label{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ing span:last-child,.buy em{color:var(--sub);font-style:normal;white-space:nowrap}
+.steps{counter-reset:s}.steps li{counter-increment:s;padding:8px 0 8px 34px;position:relative}.steps li::before{content:counter(s);position:absolute;left:0;font-weight:700;color:var(--leaf);font-size:18px}
+.tip{background:var(--soft);border-radius:12px;padding:14px 16px;margin-top:18px}
+.page{padding-top:calc(24px + env(safe-area-inset-top))}.page>h2{font-size:30px}.page>p{color:var(--sub);margin-top:6px}
+.day{display:grid;grid-template-columns:52px 1fr;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.day>b{font-size:24px;line-height:1.1}.day>b small{display:block;font-size:14px;font-weight:500;color:var(--sub);margin-top:4px}.day.now>b{color:var(--leaf)}
+.day button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:3px 0}
+.day svg{width:48px;flex:none}.day .out{opacity:.45;text-decoration:line-through}.day .ok::after{content:"완료";margin-left:auto;color:var(--leaf);font-size:14px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.chips button{background:var(--soft);border-radius:22px;padding:0 17px;font-weight:600}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.buy label{justify-content:flex-start;align-items:center;cursor:pointer;min-height:48px}.buy em{margin-left:auto}.buy input{width:22px;height:22px;accent-color:var(--hot);margin:0;flex:none}.buy input:checked~*{opacity:.4;text-decoration:line-through}
+.note{color:var(--sub);font-size:15px;margin-top:8px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav div{display:grid;grid-template-columns:repeat(4,1fr);max-width:680px;margin:auto}
+nav button{min-height:62px;color:var(--sub);font-size:14px;font-weight:600}nav svg{display:block;width:24px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current=page]{color:var(--ink)}nav [aria-current=page] svg{stroke:var(--hot);stroke-width:2.3}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:22px;white-space:nowrap;z-index:6}
+</style></head><body>
+<main>
+<div id="v-today">
+ <div class="stove"><div class="w">
+  <div class="top"><button id="prev" aria-label="전날">‹</button><h1 id="date"></h1><button id="next" aria-label="다음 날">›</button></div>
+  <div class="tabs" id="tabs"></div></div><div id="plate"></div></div>
+ <section class="w meal" id="meal"></section>
+</div>
+<section id="v-week" class="w page" hidden><h2>이번 주 식단</h2><p>메뉴를 누르면 재료와 만드는 법이 나와요.</p><div class="chips" id="wk"></div><div id="week"></div></section>
+<section id="v-buy" class="w page" hidden><h2>장보기</h2><p id="buyp"></p><div class="chips" id="range"></div><div class="buy" id="buy"></div><div class="acts"><button class="b" id="copy">목록 복사</button><button class="b" id="clear">체크 지우기</button></div><p class="note">소금, 후추, 올리브유 같은 기본 양념은 뺐어요.</p></section>
+<section id="v-set" class="w page" hidden><h2>내 설정</h2><h3>못 먹거나 싫어하는 재료</h3><p class="note">고르면 그 재료가 든 메뉴가 다른 메뉴로 바뀌어요.</p><div class="chips" id="no"></div><p class="note">알레르기가 있으면 양념과 가공품 라벨도 꼭 확인하세요.</p><h3>몇 인분</h3><div class="chips" id="ppl"></div><h3>아이폰 홈 화면에 추가</h3><ol class="steps"><li>Safari로 이 페이지를 열어요.</li><li>공유 버튼을 눌러요.</li><li>‘홈 화면에 추가’를 누르고 추가를 눌러요.</li></ol><p class="note">바꾼 메뉴와 체크 기록은 이 기기에만 저장돼요.</p></section>
+</main>
+<nav aria-label="메뉴"><div id="nav"></div></nav><div id="toast" role="status" hidden></div>
+<script>
+{
+// ---------- 메뉴: v=접시 그림, i=재료|양|단위, z=양념, h=만드는 법 ----------
+const M=[
+{id:'b1',s:0,n:'그릭요거트와 블루베리·바나나',t:5,p:'유제품',v:'yogurt berry banana nuts',i:'그릭요거트|150|g;블루베리|60|g;바나나|1|개;견과류|20|g',z:'',h:['그릇에 그릭요거트를 담아요.','바나나를 썰어 블루베리, 견과류와 함께 올려요.'],tip:'냉동 블루베리는 전날 밤 냉장실로 옮겨 두면 편해요.'},
+{id:'b2',s:0,n:'달걀프라이와 아보카도, 방울토마토',t:8,p:'달걀',v:'egg avocado tomato',i:'달걀|2|개;아보카도|0.5|개;방울토마토|6|개',z:'올리브유, 소금, 후추',h:['팬에 기름을 두르고 달걀을 부쳐요.','남은 자리에 토마토를 굴려 살짝 익혀요.','아보카도를 썰어 함께 담아요.']},
+{id:'b3',s:0,n:'고구마와 삶은 달걀, 사과',t:5,p:'달걀',v:'sweet boiled apple',i:'고구마|1|개;달걀|2|개;사과|0.5|개',z:'소금',h:['미리 구워 둔 고구마를 데워요.','전날 삶아 둔 달걀을 반으로 잘라요.','사과를 썰어 곁들여요.'],tip:'달걀은 끓는 물에 10분이면 완숙이에요.'},
+{id:'b4',s:0,n:'코티지치즈와 단호박, 딸기',t:5,p:'유제품',v:'cottage kabocha straw nuts',i:'코티지치즈|120|g;단호박|150|g;딸기|5|개;견과류|15|g',z:'꿀 약간',h:['구워 둔 단호박을 데워요.','코티지치즈를 담고 꿀을 조금 뿌려요.','딸기와 견과류를 올려요.']},
+{id:'b5',s:0,n:'시금치 버섯 스크램블',t:10,p:'달걀',v:'scramble spinach mushroom',i:'달걀|2|개;시금치|50|g;양송이버섯|4|개',z:'올리브유, 소금, 후추',h:['버섯을 썰어 먼저 노릇하게 볶아요.','시금치를 넣고 숨이 죽으면 옆으로 밀어요.','달걀을 풀어 넣고 천천히 저어 익혀요.']},
+{id:'b6',s:0,n:'훈제연어와 아보카도, 삶은 달걀',t:5,p:'생선',v:'smoked avocado boiled tomato',i:'훈제연어|70|g;아보카도|0.5|개;달걀|1|개;방울토마토|5|개',z:'레몬즙, 후추',h:['삶아 둔 달걀을 반으로 잘라요.','아보카도와 토마토를 썰어 담아요.','연어를 올리고 레몬즙을 뿌려요.']},
+{id:'b7',s:0,n:'두부구이와 달걀, 오이',t:10,p:'두부',v:'tofu egg cucumber',i:'두부|150|g;달걀|1|개;오이|0.5|개',z:'올리브유, 소금',h:['두부는 물기를 닦고 도톰하게 썰어요.','팬에 앞뒤로 노릇하게 구워요.','같은 팬에 달걀을 부치고 오이를 곁들여요.']},
+{id:'b8',s:0,n:'그릭요거트와 사과, 호두',t:5,p:'유제품',v:'yogurt apple nuts',i:'그릭요거트|150|g;사과|0.5|개;호두|20|g',z:'계핏가루, 꿀 약간',h:['사과를 작게 썰어요.','요거트 위에 사과와 호두를 올려요.','계핏가루를 조금 뿌려요.']},
+{id:'b9',s:0,n:'구운 두부와 고구마, 사과',t:10,p:'두부',v:'sweet tofu apple',i:'두부|150|g;고구마|1|개;사과|0.5|개',z:'올리브유, 소금',h:['두부는 물기를 닦고 썰어 노릇하게 구워요.','구워 둔 고구마를 데워요.','사과를 썰어 곁들여요.']},
+{id:'b10',s:0,n:'닭가슴살과 단호박, 방울토마토',t:5,p:'닭고기',v:'kabocha chicken tomato',i:'익힌 닭가슴살|100|g;단호박|150|g;방울토마토|6|개',z:'후추',h:['전날 익혀 둔 닭가슴살을 속까지 뜨겁게 데워요.','구워 둔 단호박도 함께 데워요.','토마토를 씻어 곁들여요.']},
+
+{id:'l1',s:1,n:'소고기 단호박 볼',t:15,p:'소고기',v:'ground sweet spinach cottage avocado',i:'다진 소고기|120|g;단호박|100|g;고구마|0.5|개;시금치|40|g;아보카도|0.5|개;코티지치즈|60|g',z:'파프리카가루, 마늘가루, 소금, 후추',h:['다진 소고기에 양념을 넣고 물기가 없어질 때까지 볶아요.','구워 둔 단호박과 고구마를 담아요.','시금치, 아보카도, 코티지치즈를 올려요.'],tip:'도시락이면 차가운 재료는 따로 담고, 고기와 호박만 데워요.'},
+{id:'l2',s:1,n:'닭가슴살과 고구마, 브로콜리',t:20,p:'닭고기',v:'sweet broccoli chicken',i:'닭가슴살|150|g;고구마|1|개;브로콜리|100|g',z:'올리브유, 마늘가루, 소금, 후추',h:['닭가슴살에 양념을 하고 팬에서 속까지 익혀요.','브로콜리는 물 두 숟갈을 넣고 뚜껑을 덮어 2분 익혀요.','구워 둔 고구마와 함께 담아요.']},
+{id:'l3',s:1,n:'연어 감자 샐러드볼',t:15,p:'생선',v:'salmon potato spinach tomato',i:'연어|130|g;감자|1|개;시금치|50|g;방울토마토|6|개',z:'레몬즙, 올리브유, 소금, 후추',h:['연어를 껍질 쪽부터 굽고 뒤집어 속까지 익혀요.','구워 둔 감자를 담아요.','시금치와 토마토를 넣고 레몬즙을 뿌려요.']},
+{id:'l4',s:1,n:'소고기 채소볶음',t:15,p:'소고기',v:'stirbeef',i:'불고기용 소고기|130|g;브로콜리|80|g;파프리카|0.5|개;양송이버섯|4|개;양파|0.25|개',z:'간장, 다진 마늘, 참기름',h:['센 불에 소고기를 먼저 볶아 덜어 둬요.','단단한 채소부터 순서대로 볶아요.','고기를 다시 넣고 간장으로 간해요.']},
+{id:'l5',s:1,n:'닭다리살 아보카도 볼',t:20,p:'닭고기',v:'chicken kabocha spinach avocado',i:'닭다리살|150|g;단호박|120|g;시금치|50|g;아보카도|0.5|개',z:'파프리카가루, 소금, 후추',h:['닭다리살을 껍질 쪽부터 구워 속까지 익혀요.','한 김 식혀 먹기 좋게 썰어요.','단호박, 시금치, 아보카도와 담아요.']},
+{id:'l6',s:1,n:'두부 버섯 볶음과 현미밥',t:15,p:'두부',v:'tofu mushroom rice broccoli',i:'두부|180|g;양송이버섯|5|개;브로콜리|80|g;현미밥|130|g',z:'간장, 다진 마늘, 참기름',h:['두부를 깍둑썰어 노릇하게 구워요.','버섯과 브로콜리를 넣고 볶아요.','간장으로 간하고 밥과 담아요.']},
+{id:'l7',s:1,n:'참치 달걀 샐러드볼',t:10,p:'생선',v:'tuna boiled potato cucumber tomato',i:'참치캔|100|g;달걀|1|개;감자|1|개;오이|0.5|개;방울토마토|5|개',z:'그릭요거트 1큰술, 레몬즙, 후추',h:['참치 기름을 빼고 요거트, 레몬즙과 섞어요.','삶은 달걀과 구운 감자를 담아요.','오이와 토마토를 썰어 곁들여요.']},
+{id:'l8',s:1,n:'새우 채소볶음과 현미밥',t:15,p:'새우',v:'shrimp rice pepper broccoli',i:'냉동 새우|130|g;파프리카|0.5|개;브로콜리|80|g;현미밥|130|g',z:'올리브유, 다진 마늘, 소금, 후추',h:['새우를 해동해 물기를 닦아요.','마늘과 새우를 볶다가 채소를 넣어요.','새우가 완전히 불투명해지면 밥과 담아요.']},
+{id:'l9',s:1,n:'돼지안심과 고구마, 시금치',t:20,p:'돼지고기',v:'pork sweet spinach',i:'돼지안심|150|g;고구마|1|개;시금치|60|g',z:'올리브유, 마늘가루, 소금, 후추',h:['안심을 도톰하게 썰어 양념해요.','팬에서 앞뒤로 굽고 속까지 익혀요.','고구마와 살짝 볶은 시금치를 곁들여요.']},
+{id:'l10',s:1,n:'닭고기 채소볶음',t:15,p:'닭고기',v:'stirchicken',i:'닭가슴살|150|g;브로콜리|80|g;파프리카|0.5|개;당근|0.25|개;양파|0.25|개',z:'간장, 다진 마늘, 참기름',h:['닭고기를 얇게 썰어 속까지 볶아요.','당근, 양파, 브로콜리, 파프리카 순으로 넣어요.','간장으로 간하고 불을 꺼요.']},
+
+{id:'d1',s:2,n:'스테이크와 허브 감자, 브로콜리니',t:25,p:'소고기',v:'potato broccolini steak',i:'스테이크용 소고기|160|g;감자|2|개;브로콜리니|80|g',z:'올리브유, 로즈메리, 소금, 후추',h:['감자를 썰어 양념하고 200도 오븐이나 에어프라이어에 20분 구워요.','마지막 8분에 브로콜리니를 함께 넣어요.','고기는 센 불에 앞뒤로 굽고 5분 두었다 썰어요.'],tip:'브로콜리니가 없으면 브로콜리로 해도 돼요.'},
+{id:'d2',s:2,n:'연어구이와 단호박, 아스파라거스',t:25,p:'생선',v:'kabocha asparagus salmon',i:'연어|150|g;단호박|150|g;아스파라거스|6|개',z:'올리브유, 레몬즙, 소금, 후추',h:['단호박을 썰어 200도에 20분 구워요.','아스파라거스는 마지막 8분에 넣어요.','연어를 껍질 쪽부터 구워 속까지 익히고 레몬즙을 뿌려요.']},
+{id:'d3',s:2,n:'닭다리살과 감자, 구운 채소',t:30,p:'닭고기',v:'potato broccoli chicken tomato',i:'닭다리살|160|g;감자|1|개;브로콜리|100|g;방울토마토|6|개',z:'올리브유, 마늘가루, 로즈메리, 소금',h:['모든 재료를 양념해 오븐 팬 하나에 펼쳐요.','200도에 25분 굽고, 브로콜리와 토마토는 마지막 10분에 넣어요.','닭고기 속까지 익었는지 확인해요.']},
+{id:'d4',s:2,n:'두부 스테이크와 버섯, 시금치',t:20,p:'두부',v:'tofu mushroom spinach',i:'두부|200|g;양송이버섯|6|개;시금치|70|g',z:'간장, 다진 마늘, 참기름',h:['두부 물기를 닦고 두껍게 썰어 구워요.','버섯을 노릇하게 볶고 간장으로 간해요.','시금치를 살짝 볶아 곁들여요.']},
+{id:'d5',s:2,n:'소고기 버섯 채소볶음',t:20,p:'소고기',v:'stirbeef',i:'불고기용 소고기|140|g;양송이버섯|6|개;콜리플라워|80|g;브로콜리|80|g;파프리카|0.5|개',z:'간장, 다진 마늘, 참기름',h:['콜리플라워와 브로콜리를 먼저 2분 쪄요.','센 불에 고기와 버섯을 볶아요.','채소를 모두 넣고 간장으로 간해요.']},
+{id:'d6',s:2,n:'새우와 구운 파프리카, 감자',t:25,p:'새우',v:'potato pepper shrimp',i:'냉동 새우|150|g;감자|1|개;파프리카|1|개',z:'올리브유, 다진 마늘, 레몬즙, 소금',h:['감자를 썰어 200도에 20분 구워요.','파프리카는 마지막 10분에 넣어요.','새우를 마늘과 볶아 완전히 익히고 레몬즙을 뿌려요.']},
+{id:'d7',s:2,n:'고등어구이와 단호박, 브로콜리',t:25,p:'생선',v:'kabocha broccoli mackerel',i:'고등어|1|토막;단호박|150|g;브로콜리|100|g',z:'올리브유, 레몬즙, 후추',h:['단호박을 200도에 20분 구워요.','고등어를 껍질 쪽부터 구워 속까지 익혀요.','브로콜리를 쪄서 함께 담아요.'],tip:'자반고등어라면 소금은 넣지 않아도 돼요.'},
+{id:'d8',s:2,n:'돼지안심과 사과, 구운 고구마',t:25,p:'돼지고기',v:'sweet broccolini pork apple',i:'돼지안심|160|g;고구마|1|개;브로콜리니|80|g;사과|0.5|개',z:'올리브유, 로즈메리, 소금, 후추',h:['고구마를 썰어 200도에 25분 구워요.','안심을 앞뒤로 굽고 속까지 익혀요.','같은 팬에 사과와 브로콜리니를 살짝 구워요.']},
+{id:'d9',s:2,n:'닭가슴살과 아스파라거스, 고구마',t:25,p:'닭고기',v:'sweet asparagus chicken',i:'닭가슴살|160|g;고구마|1|개;아스파라거스|6|개',z:'올리브유, 파프리카가루, 소금, 후추',h:['고구마를 썰어 200도에 25분 구워요.','닭가슴살을 뚜껑 덮고 속까지 익혀요.','아스파라거스를 팬에 3분 구워요.']},
+{id:'d10',s:2,n:'다진 소고기와 가지, 토마토',t:20,p:'소고기',v:'ground eggplant tomato spinach',i:'다진 소고기|140|g;가지|1|개;방울토마토|8|개;시금치|50|g',z:'올리브유, 다진 마늘, 소금, 후추',h:['가지를 도톰하게 썰어 앞뒤로 구워요.','다진 소고기를 완전히 볶아요.','토마토를 넣어 자작해지면 시금치와 담아요.']},
+{id:'d11',s:2,n:'채소 듬뿍 프리타타',t:25,p:'달걀',v:'frittata tomato spinach',i:'달걀|3|개;시금치|60|g;파프리카|0.5|개;양송이버섯|4|개;방울토마토|5|개',z:'올리브유, 소금, 후추',h:['채소를 먼저 볶아 물기를 날려요.','달걀을 풀어 붓고 약불로 뚜껑을 덮어요.','가운데까지 익으면 토마토와 담아요.']},
+{id:'d12',s:2,n:'스테이크와 버섯, 단호박',t:25,p:'소고기',v:'kabocha mushroom steak',i:'스테이크용 소고기|160|g;양송이버섯|6|개;단호박|150|g',z:'올리브유, 소금, 후추',h:['단호박을 200도에 20분 구워요.','고기를 센 불에 굽고 5분 쉬게 해요.','고기 굽던 팬에 버섯을 볶아요.']}
+];
+const SL=['아침','점심','저녁'],WD='일월화수목금토';
+const NO={소고기:/소고기/,돼지고기:/돼지/,닭고기:/닭/,생선:/연어|참치|고등어/,새우:/새우/,달걀:/달걀/,유제품:/요거트|치즈/,견과류:/견과|호두/,'콩·두부':/두부|간장/,밀:/간장/,아보카도:/아보카도/,버섯:/버섯/,브로콜리:/브로콜리/,고구마:/고구마/,가지:/가지/};
+const CAT=[['고기·생선·새우',/소고기|닭|돼지|연어|참치|고등어|새우/],['달걀·유제품·두부',/달걀|요거트|치즈|두부/],['과일',/블루베리|바나나|사과|딸기|아보카도/],['채소',/./]];
+const CATX=/견과|호두|현미밥/;
+for(const m of M){m.v=m.v.split(' ');m.ing=m.i.split(';').map(x=>{const[n,q,u]=x.split('|');return{n,q:+q,u}});m.txt=m.i+' '+m.z}
+const by=Object.fromEntries(M.map(m=>[m.id,m])),pool=[0,1,2].map(s=>M.filter(m=>m.s===s));
+
+// ---------- 저장 ----------
+const KEY='onePlate1';let S={no:[],ppl:1,swap:{},done:{},out:{},buy:{},range:3};
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+
+// ---------- 날짜와 식단 짜기 ----------
+const E=Date.UTC(2026,11,21)/864e5; // 월요일
+const today=()=>{const d=new Date;return Math.max(0,Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5-E)};
+const D=n=>new Date((E+n)*864e5),wd=n=>WD[D(n).getUTCDay()],md=n=>`${D(n).getUTCMonth()+1}월 ${D(n).getUTCDate()}일`;
+const hash=(a,b)=>{let x=Math.imul(a+11,374761393)^Math.imul(b+7,668265263);x=Math.imul(x^x>>>13,1274126177);return((x^x>>>16)>>>0)/2**32};
+const P=[],last={};
+const base=n=>{while(P.length<=n){const k=P.length,row=[];
+  for(let s=0;s<3;s++){let best,bs=-1e9;pool[s].forEach((m,i)=>{let v=Math.min(k-(last[m.id]??-30),pool[s].length+2)*2+hash(k,i+s*40)*7;
+    if(row.some(x=>s==2&&x.s==1&&x.p===m.p))v-=30;
+    if(k&&P[k-1][s].p===m.p)v-=12;
+    if(s==2&&k&&P[k-1][1].p===m.p)v-=4;
+    if(v>bs)bs=v,best=m});row.push(best)}
+  if(k===2){row[0]=by.b1;row[1]=by.l1;row[2]=by.d1}
+  row.forEach(m=>last[m.id]=k);P.push(row)}return P[n]};
+const ok=m=>!S.no.some(k=>NO[k]?.test(m.txt));
+const k=(n,s)=>n+'-'+s;
+const get=(n,s)=>{const w=by[S.swap[k(n,s)]];if(w&&ok(w))return w;const b=base(n)[s];if(ok(b))return b;
+  const near=[-2,-1,1,2].filter(x=>n+x>=0).map(x=>base(n+x)[s]);const c=pool[s].filter(ok);
+  return c.map((m,i)=>[hash(n,i+s*40)-(near.includes(m)?1:0),m]).sort((a,b)=>b[0]-a[0])[0]?.[1]||null};
+const amt=(q,u)=>{q=Math.round(q*S.ppl*100)/100;if(u==='g')return q+'g';const w=Math.floor(q),f={.25:'¼',.5:'½',.75:'¾'}[+(q-w).toFixed(2)];return(f?(w||'')+f:q)+u};
+
+// ---------- 접시 그림 ----------
+let seed=1;const R=(a=1,b)=>{seed=(seed*16807)%2147483647;const x=seed/2147483647;return b===undefined?x*a:a+x*(b-a)};
+const f=x=>x.toFixed(1),g=(x,y,r,c,z=1)=>`<g transform="translate(${f(x)} ${f(y)}) rotate(${f(r)}) scale(${z})">${c}</g>`;
+const pile=(n,rad,fn)=>{const a=[];for(let i=0;i<n;i++){const r=Math.sqrt((i+.4)/n)*rad,t=i*2.4+R(.5);a.push([Math.cos(t)*r,Math.sin(t)*r])}return a.sort((p,q)=>p[1]-q[1]).map(([x,y],i)=>fn(x,y,i)).join('')};
+const dots=(n,w,c)=>Array.from({length:n},()=>`<circle cx="${f(R(-w,w))}" cy="${f(R(-w,w)*.7)}" r="${f(R(.7,1.6))}" fill="${c}"/>`).join('');
+const cube=(a,b,c,skin)=>g(0,0,R(-40,40),`<path d="M-17-9Q-15-15-8-15L11-13Q18-12 17-4L16 9Q14 15 6 15L-10 13Q-17 12-17 5Z" fill="${b}"/><path d="M-15-9Q-13-14-7-14L10-12Q16-11 15-5L13 3Q11 7 5 7L-9 6Q-15 5-15 0Z" fill="${a}"/>${skin?`<path d="M-16 7Q0 18 15 10" fill="none" stroke="${skin}" stroke-width="5" stroke-linecap="round"/>`:''}<path d="M-9-9Q0-12 8-9" stroke="${c}" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".8"/>${dots(4,10,'#7a3d10')}`);
+const leaf=c=>`<path d="M0 26Q-24 8-15-13Q-8-26 0-27Q10-25 16-12Q22 9 0 26Z" fill="${c}"/><path d="M0 36V-18M0 8L-9-3M0 2L9-8" stroke="#8fbd5c" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+const flo=(z=1)=>`<g transform="scale(${z})"><path d="M-6 0L-5 24Q0 28 6 24L7 0Z" fill="#9cc45c"/><path d="M-4 8L-12-3M4 8L12-3" stroke="#9cc45c" stroke-width="6"/>${[[-14,-5,11],[13,-5,11],[-7,-15,12],[8,-15,12],[0,-5,12]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#3f7324"/><circle cx="${x-2}" cy="${y-3}" r="${r*.62}" fill="#5c9434"/>`).join('')}${Array.from({length:12},()=>`<circle cx="${f(R(-18,18))}" cy="${f(R(-22,0))}" r="1.5" fill="#84b850"/>`).join('')}</g>`;
+const slice=(o,i,c)=>`<rect x="-44" y="-15" width="88" height="31" rx="14" fill="${o}"/><rect x="-38" y="-9" width="77" height="20" rx="10" fill="${i}"/><rect x="-29" y="-5" width="58" height="12" rx="6" fill="${c}"/><path d="M-32-11Q0-17 32-11" stroke="#fff" opacity=".2" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const fan=(o,i,c,n=6)=>Array.from({length:n},(_,j)=>g(Math.sin(j/(n-1)*3.1)*13-6,-58+j*(116/(n-1)),-14+j*5,slice(o,i,c))).join('');
+const eggF=z=>`<g transform="scale(${z})"><path d="M-40-8Q-38-36-10-34Q12-44 32-26Q48-8 38 12Q32 36 6 33Q-20 42-34 22Q-46 8-40-8Z" fill="#efe9dc"/><path d="M-36-8Q-34-32-9-30Q12-39 29-23Q43-8 34 10Q28 31 6 28Q-18 36-31 19Q-41 7-36-8Z" fill="#fffdf6"/><circle r="15" fill="#f39a1c"/><circle cx="-2" cy="-2" r="12.5" fill="#fbb431"/><ellipse cx="-6" cy="-7" rx="5" ry="3" fill="#fff" opacity=".75"/></g>`;
+const berry=c=>`<circle r="10" fill="${c}"/><circle cx="-3" cy="-3" r="4" fill="#fff" opacity=".22"/><circle r="3" cy="-1" fill="#1d2448"/>`;
+const tom=`<circle r="14" fill="#c92a1c"/><circle cx="-1" cy="-2" r="12" fill="#e44532"/><ellipse cx="-5" cy="-7" rx="4" ry="2.5" fill="#fff" opacity=".6"/>`;
+const mush=`<path d="M-19 1Q-18-17 0-18Q18-17 19 1Q14 6 7 3L7 15Q0 20-7 15L-7 3Q-14 6-19 1Z" fill="#a9794c"/><path d="M-14-1Q-12-13 0-13Q12-13 14-1Q8 1 4-1L4 13Q0 15-4 13L-4-1Q-8 1-14-1Z" fill="#ecdcc0"/>`;
+const pep=c=>`<path d="M-16-7Q-4-14 14-9Q19 0 13 9Q-2 5-14 11Q-20 2-16-7Z" fill="${c}"/><path d="M-10-5Q0-9 10-5" stroke="#fff" opacity=".45" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+const strip=(o,c)=>`<path d="M-25-8Q0-17 25-8Q29 3 22 10Q0 4-22 12Q-30 2-25-8Z" fill="${o}"/><path d="M-20-6Q0-12 20-6Q22 0 18 4Q0-1-18 6Q-23 0-20-6Z" fill="${c}"/>`;
+const disc=(r,a,b,c)=>`<ellipse rx="${r}" ry="${r*.88}" fill="${a}"/><ellipse rx="${r*.86}" ry="${r*.74}" fill="${b}"/>${c}`;
+const fish=(a,b,l)=>`<path d="M-40-52Q-6-72 34-54Q48-10 38 42Q14 70-30 56Q-48 6-40-52Z" fill="${a}"/><path d="M-34-49Q-6-64 29-49Q41-8 32 38Q11 60-26 49Q-41 4-34-49Z" fill="${b}"/>${[-36,-18,0,18,36].map(y=>`<path d="M-32 ${y+6}Q0 ${y-12} 32 ${y+4}" stroke="${l}" stroke-width="3" fill="none" opacity=".75"/>`).join('')}`;
+const wok=(o,c)=>pile(46,112,(x,y,i)=>g(x,y,R(-70,70),[strip(o,c),flo(.9),mush,pep('#d9331f'),strip(o,c),pep('#ee8a24'),flo(.8),pep('#5f9a2f')][i%8]));
+const F={
+steak:()=>fan('#4a2c20','#8a5140','#c2585a',7),chicken:()=>fan('#a9672b','#e7bd83','#f8e7c8'),pork:()=>fan('#8c5630','#d3a07c','#eccbb4'),
+salmon:()=>fish('#c9602f','#f08a56','#fbd0b0'),mackerel:()=>`<path d="M-26-66Q14-68 32-40Q42 4 14 66Q-22 62-34 26Q-44-30-26-66Z" fill="#33495a"/><path d="M-20-56Q10-58 22-34Q29 4 8 54Q-16 50-24 20Q-32-26-20-56Z" fill="#c99d63"/>${[-34,-12,10,30].map(y=>`<path d="M-20 ${y}L18 ${y+8}" stroke="#6d4320" stroke-width="5" stroke-linecap="round"/>`).join('')}`,
+smoked:()=>pile(5,34,()=>'').concat([0,1,2,3].map(j=>g(j%2*16-8,-36+j*24,R(-14,14),`<path d="M-44-10Q-20-26 4-12Q26-22 44-6Q38 16 12 12Q-12 24-40 12Z" fill="#f27c4d"/><path d="M-34-4Q-14-14 6-3Q24-11 36-1M-30 7Q-10 0 10 6" stroke="#fcc6a6" stroke-width="3" fill="none"/>`)).join('')),
+ground:()=>pile(95,58,(x,y)=>`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(R(5,9))}" ry="${f(R(4,7))}" fill="${['#6b3a20','#85492a','#9a5b34','#5a2f1a'][R(4)|0]}"/>`),
+tuna:()=>pile(60,46,(x,y)=>g(x,y,R(180),`<rect x="-10" y="-4" width="20" height="8" rx="3" fill="${['#d9b08d','#e8c9ab','#c99a76'][R(3)|0]}"/>`)),
+shrimp:()=>pile(7,46,(x,y)=>g(x,y,R(-60,60),`<path d="M-16 14Q-26-14 2-20Q24-18 22 6" stroke="#e8683f" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M-15 11Q-22-12 2-17Q20-15 19 5" stroke="#ffab86" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M-20-2L-10-4M-8-20L-4-10M10-22L8-12M24-6L14-4" stroke="#e8683f" stroke-width="2.5"/>`)),
+tofu:()=>pile(9,50,(x,y)=>g(x,y,0,cube('#fbf0d3','#cf9a4e','#fff'),1.15)),
+egg:()=>g(-14,-22,10,eggF(1))+g(18,32,120,eggF(.95)),
+boiled:()=>[[-20,-26,-20],[24,-6,25],[-12,32,8]].map(([x,y,r])=>g(x,y,r,`<ellipse rx="23" ry="30" fill="#e6e0d3"/><ellipse rx="20" ry="27" fill="#fffef9"/><circle cy="4" r="12.5" fill="#f4a92a"/><circle cy="3" r="9" fill="#fbc04a"/>`)).join(''),
+scramble:()=>pile(30,60,(x,y)=>g(x,y,R(180),`<path d="M-17-4Q-10-17 4-12Q19-10 16 4Q8 16-6 11Q-20 10-17-4Z" fill="${['#f6c643','#fbd766','#f0b52e'][R(3)|0]}"/><path d="M-8-5Q2-10 9-3" stroke="#fff3b8" stroke-width="3" fill="none"/>`)),
+frittata:()=>[-24,30].map((y,j)=>g(0,y,j*14-8,`<path d="M-50 24Q-6 32 50 20L4-38Z" fill="#c98a24"/><path d="M-46 17Q-6 25 45 13L4-38Z" fill="#f8cb4c"/>${dots(9,18,'#3f7324')}<circle cx="-12" cy="5" r="6" fill="#d9331f"/><circle cx="14" cy="4" r="5" fill="#4c8a2a"/>`)).join(''),
+potato:()=>pile(11,56,(x,y)=>g(x,y,0,cube('#f4cf6a','#c98526','#fff0b8'),1.12)),
+sweet:()=>pile(11,56,(x,y)=>g(x,y,0,cube('#f79a3c','#cc5d14','#ffd09a'),1.12)),
+kabocha:()=>pile(10,56,(x,y)=>g(x,y,0,cube('#fbb93a','#dc8416','#ffe39a','#2f5a2c'),1.12)),
+rice:()=>`<ellipse rx="56" ry="50" fill="#d9bf95"/>`+pile(120,52,(x,y)=>g(x,y,R(180),`<ellipse rx="5.5" ry="2.6" fill="${['#ead6b2','#f3e6cb','#cda877'][R(3)|0]}"/>`)),
+broccolini:()=>[-22,20,0].map((x,j)=>g(x,0,x*.35,`<path d="M-6 92Q-2 30-5-20L7-20Q9 30 7 92Z" fill="#7fae3d"/><path d="M1 88Q4 30 2-16" stroke="#b1d46e" stroke-width="3" fill="none"/><path d="M0-6L-16-34M2-6L18-34" stroke="#7fae3d" stroke-width="6"/>${Array.from({length:22},(_,i)=>`<circle cx="${f(R(-25,25))}" cy="${f(R(-74,-28))}" r="${f(R(6,10))}" fill="${['#355f1e','#4a7d2a','#2b4d1b','#64963a'][i%4]}"/>`).join('')}`)).join(''),
+asparagus:()=>[-30,-15,0,15,30].map(x=>g(x,R(-6,6),x*.2,`<path d="M-6 88L-7-50Q-6-82 0-90Q6-82 7-50L6 88Z" fill="#6d9f38"/><path d="M-6-52Q0-62 6-52M-6-66Q0-74 6-66M-5-26L4-34M4 6L-5-2M-4 40L4 32" stroke="#41691f" stroke-width="3" fill="none"/><path d="M2 80V-46" stroke="#a5cc69" stroke-width="2"/>`)).join(''),
+broccoli:()=>pile(6,44,(x,y)=>g(x,y,R(-35,35),flo(1.15))),
+spinach:()=>pile(11,44,(x,y,i)=>g(x,y,R(-80,80),leaf(['#2f6424','#3f7d2e','#275420'][i%3]))),
+avocado:()=>[0,1,2,3,4].map(j=>g(-28+j*14,0,-16+j*8,`<path d="M0-56Q16-40 15 12Q12 44 0 50Q-14 40-15 10Q-14-40 0-56Z" fill="#54802f"/><path d="M0-52Q12-38 11 11Q9 38 0 44Q-10 36-11 9Q-10-38 0-52Z" fill="#c9d86a"/><path d="M1-34Q8-10 6 14Q4 28 0 32Q-6 10-3-14Z" fill="#f1e58a"/>`)).join(''),
+cottage:()=>pile(42,46,(x,y)=>`<circle cx="${f(x)}" cy="${f(y+2)}" r="11" fill="#e4ddcb"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(R(8,11))}" fill="#fffdf5"/>`),
+yogurt:()=>`<path d="M-62-10Q-58-58-6-56Q50-62 62-14Q70 40 20 54Q-34 64-58 30Z" fill="#e9e3d6"/><path d="M-58-12Q-52-54-6-52Q46-56 57-14Q63 34 18 48Q-32 57-54 27Z" fill="#fffefa"/><path d="M-32 0Q-16-32 14-26Q38-12 18 8Q-2 20-10 4" stroke="#e6dfd0" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+berry:()=>pile(17,46,(x,y)=>g(x,y,0,berry(['#36437e','#45549a','#2c3568'][R(3)|0]))),
+banana:()=>pile(8,44,(x,y)=>g(x,y,R(180),disc(20,'#e9c65b','#fcedb4','<path d="M-5 0L5 0M0-5L-3 5" stroke="#b58c3c" stroke-width="2"/>'))),
+nuts:()=>pile(13,46,(x,y)=>g(x,y,R(360),`<path d="M0-17Q13-4 8 11Q0 19-8 11Q-13-4 0-17Z" fill="${['#9a5a2a','#b9793f','#84491f'][R(3)|0]}"/><path d="M0-12Q3 0 0 12M-4-5V8" stroke="#e0ad75" stroke-width="1.5" fill="none"/>`)),
+straw:()=>pile(6,40,(x,y)=>g(x,y,R(-40,40),`<path d="M-17-13Q0-24 17-13Q18 10 0 25Q-18 10-17-13Z" fill="#d9291f"/><path d="M-13-16L-5-11L0-24L5-11L13-16L9-6H-9Z" fill="#5a9436"/>${dots(7,9,'#ffd980')}`)),
+apple:()=>pile(6,42,(x,y)=>g(x,y,R(-50,50),`<path d="M-27-7Q0 34 27-7Q0 6-27-7Z" fill="#c8322a"/><path d="M-27-8Q0 25 27-8Q0-4-27-8Z" fill="#fdf0c6"/>`,1.15)),
+tomato:()=>pile(7,40,(x,y)=>g(x,y,0,tom,1.12)),cucumber:()=>pile(9,46,(x,y)=>g(x,y,R(90),disc(20,'#3e7a2d','#d9ecb0','<circle r="7" fill="#c3dd90"/>'))),
+mushroom:()=>pile(10,50,(x,y)=>g(x,y,R(-60,60),mush,1.15)),pepper:()=>pile(14,50,(x,y,i)=>g(x,y,R(-70,70),pep(['#d9331f','#ee8a24','#f3bd2d'][i%3]),1.15)),
+eggplant:()=>pile(8,48,(x,y)=>g(x,y,R(90),disc(24,'#4b2a5e','#d9b98a','<path d="M-10-4L10-2M-8 6L9 7" stroke="#94683a" stroke-width="3"/>'))),
+stirbeef:()=>wok('#6f4630','#a87355'),stirchicken:()=>wok('#c08a4c','#f0d3a2')};
+const POS={1:[[200,200,1]],3:[[122,208,1],[204,192,1],[280,210,1]],4:[[134,142,.98],[264,138,.98],[136,262,.98],[266,264,.98]],5:[[116,196,.92],[284,206,.92],[200,112,.92],[196,292,.9],[200,200,.95]]};
+const plate=(m,small)=>{seed=[...m.id].reduce((a,c)=>a*31+c.charCodeAt(0),7);
+ const ps=POS[m.v.length],food=m.v.map((v,i)=>g(ps[i][0],ps[i][1],0,F[v](),ps[i][2])).join('');
+ return `<svg viewBox="${small?'14 14 372 372':'0 0 400 400'}" ${small?'aria-hidden="true"':`role="img" aria-label="${m.n} 접시 그림"`}>${small?'':`<g stroke="#17181a" stroke-width="15" stroke-linecap="round"><path d="M-200 60H600M-200 345H600M60-20V420M340-20V420M200-20V420"/></g><g stroke="#45484c" stroke-width="3" stroke-linecap="round"><path d="M-200 55H600M-200 340H600"/></g><ellipse cx="208" cy="212" rx="185" ry="182" fill="#0e0f10" opacity=".55"/>`}<circle cx="200" cy="200" r="184" fill="#d9d7d1"/><circle cx="199" cy="198" r="182" fill="#faf9f6"/><circle cx="200" cy="200" r="145" fill="#e3e1db"/><circle cx="201" cy="202" r="143" fill="#f4f3ef"/><g transform="translate(200 200) scale(1.08) translate(-200 -200)">${food}</g></svg>`};
+
+// ---------- 화면 ----------
+const $=i=>document.getElementById(i),h0=new Date().getHours();
+let n=today(),seen=n,s=h0<10?0:h0<15?1:h0<21?2:0,view='today',wk=0;if(h0>=21)n++;
+const chip=(t,on,d)=>`<button data-v="${d}" aria-pressed="${!!on}">${t}</button>`;
+let tt;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2000)};
+const drawToday=()=>{const m=get(n,s),K=k(n,s),df=n-today();
+ $('date').textContent=`${df===0?'오늘, ':df===1?'내일, ':''}${md(n)} ${wd(n)}요일`;$('prev').disabled=n<=0;
+ $('tabs').innerHTML=SL.map((t,i)=>chip(t,i===s,i)).join('');
+ if(!m){$('plate').innerHTML='';$('meal').innerHTML='<h2>고를 수 있는 메뉴가 없어요</h2><p class="meta">설정에서 뺀 재료를 줄여 주세요.</p>';return}
+ $('plate').innerHTML=plate(m);const done=S.done[K],out=S.out[K];
+ $('meal').innerHTML=`<h2>${m.n}</h2><p class="meta">${out?'이 끼니는 밖에서 먹어요. 장보기에서 뺐어요.':`${m.t}분, ${S.ppl}인분`}</p>
+ <div class="acts"><button class="b main ${done?'on':''}" data-a="done" aria-pressed="${!!done}">${done?'먹었어요, 완료':'먹었어요'}</button><button class="b" data-a="swap">다른 메뉴로</button><button class="b" data-a="out" aria-pressed="${!!out}">${out?'집밥으로 되돌리기':'밖에서 먹어요'}</button>${S.swap[K]?'<button class="b" style="grid-column:1/-1" data-a="undo">원래 메뉴로 되돌리기</button>':''}</div>
+ <h3>재료</h3><ul class="ing">${m.ing.map(x=>`<li><span>${x.n}</span><span>${amt(x.q,x.u)}</span></li>`).join('')}</ul>${m.z?`<p class="note">양념: ${m.z}</p>`:''}
+ <h3>만드는 법</h3><ol class="steps">${m.h.map(x=>`<li>${x}</li>`).join('')}</ol>${m.tip?`<p class="tip">${m.tip}</p>`:''}`};
+const drawWeek=()=>{const t=today(),a=t-t%7+wk*7;$('wk').innerHTML=chip('이번 주',!wk,0)+chip('다음 주',wk,1);
+ $('week').innerHTML=Array.from({length:7},(_,i)=>{const d=a+i;return`<div class="day ${d===t?'now':''}"><b>${D(d).getUTCDate()}<small>${wd(d)}요일</small></b><div>${[0,1,2].map(j=>{const m=get(d,j);return m?`<button data-d="${d}" data-s="${j}" class="${S.out[k(d,j)]?'out':S.done[k(d,j)]?'ok':''}" aria-label="${SL[j]} ${m.n}">${plate(m,1)}<span>${m.n}</span></button>`:''}).join('')}</div></div>`}).join('')};
+let list=[];
+const drawBuy=()=>{const t=today(),sum={};for(let d=t;d<t+S.range;d++)for(let j=0;j<3;j++){if(S.out[k(d,j)]||S.done[k(d,j)])continue;for(const x of get(d,j)?.ing||[]){(sum[x.n]??={...x,q:0}).q+=x.q}}
+ $('buyp').textContent=`${md(t)}부터 ${md(t+S.range-1)}까지, ${S.ppl}인분`;$('range').innerHTML=[3,7].map(r=>chip(r+'일치',S.range===r,r)).join('');
+ const G=[...CAT.map(c=>c[0]),'그 밖'].map(c=>[c,[]]);list=Object.values(sum);
+ for(const x of list)G[CATX.test(x.n)?4:CAT.findIndex(c=>c[1].test(x.n))][1].push(x);
+ for(const q in S.buy)if(t-S.buy[q]>=S.range)delete S.buy[q];
+ $('buy').innerHTML=G.filter(c=>c[1].length).map(([c,a])=>`<h3>${c}</h3>`+a.map(x=>`<label><input type="checkbox" data-n="${x.n}" ${x.n in S.buy?'checked':''}><span>${x.n}</span><em>${amt(x.q,x.u)}</em></label>`).join('')).join('')||'<p class="tip">살 재료가 없어요.</p>'};
+const drawSet=()=>{$('no').innerHTML=Object.keys(NO).map(x=>chip(x,S.no.includes(x),x)).join('');$('ppl').innerHTML=[1,2,3,4].map(x=>chip(x+'인분',S.ppl===x,x)).join('')};
+const V={today:['식단','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>',drawToday],week:['이번 주','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',drawWeek],buy:['장보기','<path d="M5 9h14l-1.4 10H6.400zM9 9l2-5M15 9l-2-5"/>',drawBuy],set:['설정','<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',drawSet]};
+const go=(v,top=true)=>{view=v;for(const x in V)$('v-'+x).hidden=x!==v;$('nav').innerHTML=Object.entries(V).map(([x,[t,i]])=>`<button data-v="${x}" ${x===v?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg>${t}</button>`).join('');V[v][2]();if(top)scrollTo(0,0)};
+const on=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)fn(b)});
+on('nav',b=>{if(b.dataset.v==='today'&&view==='today')n=today();go(b.dataset.v)});
+on('tabs',b=>{s=+b.dataset.v;drawToday()});$('prev').onclick=()=>{n--;drawToday()};$('next').onclick=()=>{n++;drawToday()};
+on('meal',b=>{const K=k(n,s),a=b.dataset.a;
+ if(a==='swap'){const c=pool[s].filter(ok),i=c.indexOf(get(n,s));if(c.length<2)return toast('바꿀 메뉴가 없어요');S.swap[K]=c[(i+1)%c.length].id;delete S.done[K];scrollTo(0,0)}
+ else if(a==='undo')delete S.swap[K];
+ else{const o=S[a];if(o[K])delete o[K];else{o[K]=1;delete S[a==='done'?'out':'done'][K]}}
+ save();drawToday()});
+on('week',b=>{n=+b.dataset.d;s=+b.dataset.s;go('today')});on('wk',b=>{wk=+b.dataset.v;drawWeek()});
+on('range',b=>{S.range=+b.dataset.v;save();drawBuy()});
+$('buy').addEventListener('change',e=>{const x=e.target.dataset.n;if(e.target.checked)S.buy[x]=today();else delete S.buy[x];save()});
+$('clear').onclick=()=>{S.buy={};save();drawBuy()};
+$('copy').onclick=async()=>{const t=list.filter(x=>!(x.n in S.buy)).map(x=>`${x.n} ${amt(x.q,x.u)}`).join('\n');try{await navigator.clipboard.writeText(t);toast('복사했어요')}catch{toast('복사하지 못했어요')}};
+on('no',b=>{const x=b.dataset.v;S.no=S.no.includes(x)?S.no.filter(y=>y!==x):[...S.no,x];save();drawSet()});
+on('ppl',b=>{S.ppl=+b.dataset.v;save();drawSet()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==seen){seen=n=today();go(view)}});
+go('today');
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
